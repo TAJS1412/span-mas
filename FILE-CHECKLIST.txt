@@ -1,0 +1,21 @@
+SPANISH MASTERY - FILE CHECKLIST (final version)
+
+Upload ALL of these to the main folder of your GitHub repository:
+
+  index.html              the quiz itself
+  manifest.json           Home Screen settings
+  apple-touch-icon.png    iPhone icon
+  icon-192.png            Android icon
+  icon-512.png            Android icon (large)
+  icon-maskable-512.png   Android icon (round shapes)
+  favicon.png             browser tab icon
+  photos/                 folder for the puzzle photos (see HOW-TO-ADD-PHOTOS.txt)
+  pages/                  15 page pictures for Lessons 25 and 63 (upload the whole folder)
+
+TYPOS-FIXED.txt and this checklist are for reference. Uploading them does no harm.
+
+Progress is saved on the phone, not in these files. Updating the files at the
+same link keeps progress. A NEW link starts empty, so back up on the old link
+first and restore on the new one (Settings > Back up & restore).
+After uploading, wait 1-2 minutes, then open the quiz. If it still looks old,
+close it fully and open it again.

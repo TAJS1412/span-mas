@@ -1,0 +1,58 @@
+SPANISH MASTERY - TYPOS FIXED IN THE MATERIAL
+
+11 fixes in the course notes. The original PDFs are not changed.
+
+1. Lesson 2: TION-CION Cognate Trick – First Sentences
+   Was:   to alledge
+   Now:   to allege
+   Why:   Spelling.
+
+2. Lesson 2: TION-CION Cognate Trick – First Sentences
+   Was:   to colaborate
+   Now:   to collaborate
+   Why:   Spelling.
+
+3. Lesson 2: TION-CION Cognate Trick – First Sentences
+   Was:   renuncation
+   Now:   renunciation
+   Why:   Spelling.
+
+4. Lesson 6: Going Places with IR
+   Was:   Welcome to lesson 5
+   Now:   Welcome to lesson 6
+   Why:   Wrong lesson number.
+
+5. Lesson 7: IR in the Preterite
+   Was:   "Ya fuiste a la tienda?"
+   Now:   "¿Ya fuiste a la tienda?"
+   Why:   Missing opening ¿.
+
+6. Lesson 30: Por & Para
+   Was:   (B is needed here…
+   Now:   (Por is needed here…
+   Why:   A stray letter instead of the word por.
+
+7. Lesson 38: Imperative Mood (Commands)
+   Was:   Vayanse / No se vayan
+   Now:   Váyanse / No se vayan
+   Why:   Missing accent.
+
+8. Lesson 40: Imperfect Tense
+   Was:   Solía ver el coche. – I used to wash the car.
+   Now:   Solía lavar el coche. – I used to wash the car.
+   Why:   The Spanish said “see” but the English says “wash”.
+
+9. Lesson 40: Deep Dive: Preterite vs Imperfect
+   Was:   ¿Cuándo supiste que Juan te mentiste?
+   Now:   ¿Cuándo supiste que Juan te mintió?
+   Why:   Wrong verb form: Juan lied → mintió.
+
+10. Lesson 44: Redundant LE
+   Was:   “regresé el libro a mi profesor” … also taking le
+   Now:   “le regresé el libro a mi profesor”
+   Why:   The note says it takes le, but the example was missing it.
+
+11. Lesson 63: Tastes, Smells, Sounds and Looks Like
+   Was:   sonar a/comó
+   Now:   sonar a / como
+   Why:   Wrong accent: “comó” → “como”.

@@ -1,0 +1,18 @@
+HOW TO ADD PHOTOS (for Arsi)
+
+1. Name the photos 1.jpg, 2.jpg, 3.jpg ... in order, with no gaps.
+   - Use .jpg only, with lower-case letters (1.jpg, not 1.JPG).
+   - Square photos look best. Keep each photo under about 1 MB.
+2. On GitHub, open your repository > photos folder > Add file > Upload files.
+3. Drag the photos in and press "Commit changes".
+4. The quiz finds new photos by itself. Each photo is a 3x3 puzzle (9 pieces).
+   Jiji earns up to 3 pieces a day. When all photos are finished she sees
+   "More memories coming soon".
+
+OPTIONAL CAPTIONS
+- Make a text file named captions.txt in this folder.
+- Line 1 is the caption for 1.jpg, line 2 for 2.jpg, and so on.
+- Without the file (or for an empty line), the quiz uses the 10 default captions.
+- See captions-example.txt.
+
+You can check every photo in your owner area (see your private guide).
