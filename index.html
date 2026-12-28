@@ -705,6 +705,14 @@ html{touch-action:manipulation}
 .callegend span{display:flex;align-items:center;gap:.35rem}
 .callegend .cday{width:.9rem;height:.9rem;aspect-ratio:auto;font-size:0;display:inline-block}
 .callegend .cday.now{background:transparent}
+/* signature: never clipped, balanced line */
+.sigw{padding:0 .35em .15em .1em;margin-right:-.25em}
+@keyframes sigwrite{to{max-width:14em}}
+.sigtap .sig-line{width:86%;margin-left:auto;margin-right:auto;background:linear-gradient(90deg,transparent,var(--red) 20%,var(--red) 80%,transparent);transform-origin:center}
+.sig.sigtap{text-align:center}
+.sigbox .sig.sigtap,.side-foot .sig.sigtap{display:inline-block}
+.quote .by.sigtap{display:table;padding:.15rem .4rem .1rem;margin:.35rem auto 0}
+.quote .by .sigh{margin-left:.1em}
 </style>
 </head>
 <body>
@@ -3375,7 +3383,7 @@ function quoteOfDay(){
  const idx=QUOTES.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
  return QUOTES[idx[pos]];
 }
-function drawQuote(){const el=$("#quote");if(!el)return;if(!SWEET()){el.innerHTML=`<span class="copy">${COPY}</span>`;return}el.innerHTML=`<span class="qd">Today's note for you</span>“${esc(quoteOfDay())}”<span class="by">— Arsi ♥</span>`}
+function drawQuote(){const el=$("#quote");if(!el)return;if(!SWEET()){el.innerHTML=`<span class="copy">${COPY}</span>`;return}el.innerHTML=`<span class="qd">Today's note for you</span>“${esc(quoteOfDay())}”<span class="by sigtap" role="button" tabindex="0" aria-label="A note from Arsi">— Arsi <span class="sigh">♥</span></span>`}
 function specialToday(){if(!SWEET())return null;const d=new Date();return SPECIAL[String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")]}
 function greet(){const h=new Date().getHours();if(!SWEET())return h>=5&&h<12?"Good morning":h>=12&&h<17?"Good afternoon":"Good evening";return h>=5&&h<12?"Sabah el kheir, Jiji ☀️":h>=12&&h<17?"Buenas tardes, Habibti 🌤":h>=17&&h<23?"Good evening, Arji 🌙":"Still learning this late? Do not forget to rest, Albi 💤"}
 
@@ -3485,7 +3493,7 @@ function drawHome(){
   </div>
  </div>
  ${weak.length?`<div class="card"><h2>${ico("alert")} Focus areas</h2><div class="tiles">${weak.map(x=>`<div class="ltile" data-wl="${x.l.id}" role="button" tabindex="0"><div class="mring">${ringSVG(x.pct,58,6,pctCol(x.pct))}<b>${x.pct}%</b></div><div class="ln">${esc(lessonTitle(x.l.id))}</div><div class="ls">${esc(x.l.short)}</div></div>`).join("")}</div>
-  ${mis?`<div class="row" style="margin-top:.9rem"><button class="btn out" id="h-weak">${ico("redo")} Review my mistakes</button></div>`:""}</div>`:""}${SWEET()?`<div class="sigfoot">${sigHTML()}</div>`:""}`;
+  ${mis?`<div class="row" style="margin-top:.9rem"><button class="btn out" id="h-weak">${ico("redo")} Review my mistakes</button></div>`:""}</div>`:""}`;
  if($("#vit"))$("#vit").onclick=()=>takeVit();
  if($("#vitearly"))$("#vitearly").onclick=vitEarlier;
  if($("#h-sess"))$("#h-sess").onclick=startSession;
@@ -3651,8 +3659,7 @@ function drawSet(){
    </ol>
   </details>
  </div>
- <div class="card"><h2>${ico("trash")} Data</h2><p class="mut" style="margin-top:0">Use the same Home Screen icon each day to keep your streak.</p><div class="row"><button class="btn plain" id="reset">Reset all progress</button></div></div>
- <p class="mut center">${SWEET()?"Made with love by Arsi ♥":COPY}</p>`;
+ <div class="card"><h2>${ico("trash")} Data</h2><p class="mut" style="margin-top:0">Use the same Home Screen icon each day to keep your streak.</p><div class="row"><button class="btn plain" id="reset">Reset all progress</button></div></div>`;
  const keep=()=>{const y=window.scrollY;drawSet();window.scrollTo(0,y)};
  el.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{if(S.mode===b.dataset.mode)return;S.mode=b.dataset.mode;save();drawSig();drawQuote();keep()});
  el.querySelectorAll("[data-goal]").forEach(b=>b.onclick=()=>{S.goal=+b.dataset.goal;save();keep()});
@@ -4153,7 +4160,7 @@ function drawLove(){
  <div class="card"><h2>📸 Our Album <span class="sub">${done.length} complete</span></h2>
   ${done.length?`<div class="album">${done.map(k=>`<img src="${photoSrc(k)}" alt="Our memory ${k}" data-ph="${k}" loading="lazy">`).join("")}</div>`:`<div class="empty">Finished photos will appear here.</div>`}</div>
  ${trophiesCard()}
- <div class="card c"><h2>🌹 Palabras de amor</h2><p class="mut" style="margin-top:0">Thirty romantic Spanish words and phrases, as flashcards.</p><div class="row"><button class="btn" id="lovedeck">${ico("cards")} Practise Palabras de amor</button></div></div><div class="sigfoot">${sigHTML()}</div>`;
+ <div class="card c"><h2>🌹 Palabras de amor</h2><p class="mut" style="margin-top:0">Thirty romantic Spanish words and phrases, as flashcards.</p><div class="row"><button class="btn" id="lovedeck">${ico("cards")} Practise Palabras de amor</button></div></div>`;
  el.querySelectorAll("[data-ph]").forEach(im=>im.onclick=()=>{const k=+im.dataset.ph;openSheet("Our Album","Memory "+k,`<img class="bigph" src="${photoSrc(k)}" alt="Our memory"><p class="center" style="font-style:italic;margin-top:.8rem">${esc(caption(k))}</p><div class="sig center">— Arsi ♥</div>`,true)});
  el.querySelectorAll("[data-chap]").forEach(b=>b.onclick=()=>{const i=+b.dataset.chap;openSheet("Quietly yours","Chapter "+(i+1),`<div class="letter">${CHAPTERS[i].map(l=>`<p>${esc(l)}</p>`).join("")}</div>`,true)});
  $("#lovedeck").onclick=()=>{S.prefs.fcCat="tp:love";save();startCards("tp:love",30)};
@@ -4304,7 +4311,6 @@ document.addEventListener("gesturestart",e=>{if(!zoomOn)e.preventDefault()},{pas
 document.addEventListener("gesturechange",e=>{if(!zoomOn)e.preventDefault()},{passive:false});
 document.addEventListener("touchmove",e=>{if(!zoomOn&&e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 let lastTouchEnd=0;
-document.addEventListener("touchend",e=>{const n=Date.now();if(!zoomOn&&n-lastTouchEnd<300&&!e.target.closest("input,textarea,select"))e.preventDefault();lastTouchEnd=n},{passive:false});
 // full-screen page picture
 function openImg(src,alt){
  const v=document.createElement("div");v.id="imgview";v.className="imgview";v.setAttribute("role","dialog");v.setAttribute("aria-label",alt||"Page");
