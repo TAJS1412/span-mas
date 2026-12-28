@@ -713,6 +713,16 @@ html{touch-action:manipulation}
 .sigbox .sig.sigtap,.side-foot .sig.sigtap{display:inline-block}
 .quote .by.sigtap{display:table;padding:.15rem .4rem .1rem;margin:.35rem auto 0}
 .quote .by .sigh{margin-left:.1em}
+/* smart notes button */
+.nbtn svg{fill:none}
+.iconbtn.alert{color:var(--red);border-color:var(--red-m);background:var(--red-l)}
+.iconbtn.nglow{animation:nglow 1s ease-in-out 2,nfill .35s ease-out 2s forwards}
+@keyframes nglow{0%,100%{box-shadow:0 0 0 0 rgba(181,18,27,0)}45%{box-shadow:0 0 0 6px rgba(181,18,27,.28);color:var(--red);border-color:var(--red-m)}}
+@keyframes nfill{to{color:var(--red);border-color:var(--red-m);background:var(--red-l)}}
+@media (prefers-reduced-motion:reduce){.iconbtn.nglow{animation:none;color:var(--red);border-color:var(--red-m);background:var(--red-l)}}
+.tagbtn{cursor:pointer}
+.parth.hlsec{background:var(--red-l);border-radius:8px;padding:.3rem .5rem;margin-left:-.5rem;margin-right:-.5rem;transition:background 2s}
+.qtools .iconbtn{color:var(--red);border-color:var(--red-m)}
 </style>
 </head>
 <body>
@@ -2263,7 +2273,7 @@ const GAME_INFO={
  listen:["🎧","Listen & Write","Trust your ear.","Listen to the sentence and type what you hear. Tap 🐢 to hear it slower."],
  ella:["⚖️","El or La?","Masculine or feminine?","Choose the right article before time runs out."],
  duel:["⚔️","The duels","Ser or estar? Saber or conocer?","Pick the right verb for each sentence."],
- pal:["🟩","Palabra del día","One word, six tries.","Guess today's five-letter Spanish word. Green means the right place, yellow means the wrong place. A new word comes every day."],
+ pal:["🟩","Palabra del día","One word, six tries.","Guess today's five-letter Spanish word. Green means the right place, yellow means it is in the word but elsewhere, grey means it is not in the word. A new word comes every day."],
  cafe:["☕","Café Madrid","Your table is ready.","Talk your way through real situations in Madrid. Choose what to say, and each choice changes the conversation."],
  match:["🧩","Match the pairs","Find every match.","Tap a Spanish word, then its English meaning."],
  speed:["⚡","Speed round","Beat the clock.","Answer as many as you can in 60 seconds."],
@@ -2466,6 +2476,7 @@ const IC={
  cards:'<rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>',
  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
  book:'<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5V4.5"/>',
+ bookopen:'<path d="M12 6.5C10.3 5.2 7.9 4.5 5 4.5c-.8 0-1.6.1-2.3.2v13.9c.7-.1 1.5-.2 2.3-.2 2.9 0 5.3.7 7 2 1.7-1.3 4.1-2 7-2 .8 0 1.6.1 2.3.2V4.7c-.7-.1-1.5-.2-2.3-.2-2.9 0-5.3.7-7 2z"/><path d="M12 6.5v13.9"/>',
  flame:'<path d="M12 2c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3 0-5 1-8z"/>',
  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -2911,9 +2922,8 @@ function drawQuiz(){
   ${!it.ok&&!q.o?`<div>You wrote: <i>${esc(it.user)}</i></div>`:""}${extra}
   ${q.ans&&it.user&&j.kind!=="exact"?`<div class="diffl">Difference: ${diffHTML(it.user,j.fix||closest(it.user,q.ans))}</div>`:""}
   <div>Answer: <b>${esc(correctText(q))}</b>${sp&&canSpeak()?` <button class="say" data-say="${esc(sp)}" aria-label="Listen">${ico("vol")}</button>`:""}</div><div class="mut">${esc(q.e)}</div>
-  ${!it.ok&&q.ans&&it.user?(claimed(q.id,it.user)?`<div class="mut claimok">✓ Saved to check later</div>`:`<button class="linkbtn claimb" id="claim">My answer should be accepted</button>`):""}
-  ${nid?`<button class="notelink" data-note="${nid}" data-term="${esc(noteTerm(q))}">${ico("book")} Read ${esc(lessonTitle(nid))} notes</button>`:""}</div>`;
- }else if(nid){body+=`<div class="center"><button class="notelink" data-note="${nid}">${ico("book")} Read ${esc(lessonTitle(nid))} notes</button></div>`}
+  ${!it.ok&&q.ans&&it.user?(claimed(q.id,it.user)?`<div class="mut claimok">✓ Saved to check later</div>`:`<button class="linkbtn claimb" id="claim">My answer should be accepted</button>`):""}</div>`;
+ }
  const last=quiz.i===N-1;
  el.innerHTML=`
  <div class="card">
@@ -2921,8 +2931,8 @@ function drawQuiz(){
   <div class="qhead"><span><b style="color:var(--ink)">Question ${quiz.i+1}</b> of ${N}</span><span>${cor} correct, ${att} answered</span></div>
   <div class="bar"><div style="width:${(att/N*100).toFixed(1)}%"></div></div>
   <div class="qtop">
-   <div class="qmeta"><span class="tag red">${TYPE_NAME[q.t]}</span>${nid?`<button class="tag tagbtn" data-note="${nid}" aria-label="Open ${esc(lessonTitle(nid))} notes">${esc(lessonLabel(q.l))} ${ico("book")}</button>`:`<span class="tag">${esc(lessonLabel(q.l))}</span>`}</div>
-   <div class="qtools">${nid?`<button class="iconbtn" data-note="${nid}" title="Lesson notes" aria-label="Lesson notes">${ico("book")}</button>`:""}<button class="iconbtn ${bm?"on":""}" id="bm" title="Bookmark for review" aria-label="Bookmark">${ico("bm")}</button></div>
+   <div class="qmeta"><span class="tag red">${TYPE_NAME[q.t]}</span>${nid?`<button class="tag tagbtn" data-note="${nid}" data-top="1" aria-label="Open ${esc(lessonTitle(nid))} notes from the start">${esc(lessonLabel(q.l))}</button>`:`<span class="tag">${esc(lessonLabel(q.l))}</span>`}</div>
+   <div class="qtools">${nid?`<button class="iconbtn nbtn ${it.ok===false?(it.glowed?"alert":"nglow"):""}" data-note="${nid}" data-q="${q.id}" title="Notes for this question" aria-label="Notes for this question">${ico("bookopen")}</button>`:""}<button class="iconbtn ${bm?"on":""}" id="bm" title="Bookmark for review" aria-label="Bookmark">${ico("bm")}</button></div>
   </div>
   ${body}
   <div class="row" style="margin-top:1.1rem">
@@ -2935,6 +2945,7 @@ function drawQuiz(){
  </div>`;
  el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{it.sel=+b.dataset.oi;drawQuiz()});
  el.querySelectorAll(".dot").forEach(b=>b.onclick=()=>{quiz.i=+b.dataset.k;drawQuiz()});
+ if(it.ok===false&&!it.glowed)it.glowed=true;
  bindSay(el);bindNotes(el);
  const inp=$("#ans");
  if(inp&&!answered){if(window.innerWidth>860)inp.focus();inp.oninput=()=>it.user=inp.value;inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();check()}}}
@@ -3098,6 +3109,25 @@ function drawQuizHome(){
 }
 
 // ================= QUESTION LISTS & POP-UPS =================
+const NT_STOP=new Set("para como pero porque cuando donde este esta estos estas that this with from your have what which there their about would could should into than then them they were been will".split(" "));
+function noteTarget(q,nid){
+ const l=LBY[nid||q.nl];if(!l)return{};
+ const parts=l.parts.map(p=>fold((p.title||"")+" "+(p.html||"").replace(/<[^>]+>/g," ")));
+ const all=parts.join(" ");
+ const toW=s=>[...new Set(fold(s||"").replace(/[^a-zñ ]/g," ").split(/\s+/))].filter(w=>w.length>=3&&!NT_STOP.has(w));
+ const ansTxt=[(q.ans||[]).join(" "),q.o&&q.o[q.a]!=null?q.o[q.a]:""].join(" ");
+ const groups=[toW(ansTxt),toW(spanishOf(q)),toW(q.q)];
+ const find=ws=>{const big=ws.filter(w=>w.length>=4).sort((a,b)=>b.length-a.length);
+  let m=big.find(w=>new RegExp("\\b"+w+"\\b").test(all));if(m)return m;
+  for(const w of big){if(w.length<5)continue;const st=w.slice(0,Math.max(4,w.length-2));if(new RegExp("\\b"+st).test(all))return st}
+  const sm=ws.filter(w=>w.length===3).find(w=>new RegExp("\\b"+w+"\\b").test(all));return sm||""};
+ let term="";for(const g of groups){term=find(g);if(term)break}
+ const words=groups.flat();let part=-1;
+ if(term)part=parts.findIndex(p=>new RegExp("\\b"+term).test(p));
+ if(part<0){let best=0;parts.forEach((p,i)=>{const s=words.reduce((a,w)=>a+(p.includes(w)?(w.length>=4?2:1):0),0);if(s>best){best=s;part=i}})}
+ if(part<0){const pi=l.parts.findIndex(p=>p.img);part=pi>=0?pi:0}
+ return{term,part};
+}
 function noteTerm(q){
  const sp=spanishOf(q)||(q.ans?q.ans[0]:"")||"";
  const l=LBY[q.nl];if(!l)return"";
@@ -3308,12 +3338,16 @@ function openSheet(kicker,title,body,narrow){
 function closeSheet(){const s=$("#sheet");if(s){s.remove();setTimeout(()=>{if(typeof zoomCheck==="function")zoomCheck()},0);document.body.classList.remove("noscroll");if(sheetPrevFocus&&sheetPrevFocus.focus&&document.contains(sheetPrevFocus))try{sheetPrevFocus.focus({preventScroll:true})}catch(e){}}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($(".mbg"))return;closeSheet()}});
 function notesHTML(l){return l.parts.map(p=>`${l.parts.length>1?`<h3 class="parth">${esc(p.title)}</h3>`:""}${p.html?`<div class="notes">${p.html}</div>`:""}${p.img?p.img.map((src,i)=>`<img class="pageimg" loading="lazy" src="${src}" alt="${esc(p.title)}, page ${i+1}">`).join(""):""}`).join("")}
-function openNotes(id,term){
+function openNotes(id,term,part){
  const l=LBY[id];if(!l)return;
  const bg=openSheet(l.num?"Lesson "+l.num:"Bonus",l.name,notesHTML(l));setZoom(true);
- if(term){const n=highlight(bg.querySelector(".sheetbd"),term);if(n){const m=bg.querySelector(".sheetbd mark");if(m)setTimeout(()=>m.scrollIntoView({block:"center"}),60)}}
+ const bd=bg.querySelector(".sheetbd");
+ if(term&&highlight(bd,term)){const m=bd.querySelector("mark");if(m){setTimeout(()=>m.scrollIntoView({block:"center"}),60);return}}
+ if(part>0||part===0&&l.parts.length>1){const h=bd.querySelectorAll(".parth")[part]||bd.querySelectorAll(".pageimg")[0];if(h){h.classList.add("hlsec");setTimeout(()=>h.scrollIntoView({block:"start"}),60)}}
 }
-function bindNotes(el){el.querySelectorAll("[data-note]").forEach(b=>b.onclick=()=>openNotes(b.dataset.note,b.dataset.term||""))}
+function bindNotes(el){el.querySelectorAll("[data-note]").forEach(b=>b.onclick=()=>{
+ if(b.dataset.q){const q=QS.find(x=>x.id===b.dataset.q);const t=q?noteTarget(q,b.dataset.note):{};openNotes(b.dataset.note,t.term||"",t.part)}
+ else openNotes(b.dataset.note,b.dataset.top?"":(b.dataset.term||""))})}
 // wrap every match of term (ignoring accents and capitals) in <mark>
 function highlight(root,term){
  const t=fold(term.trim());if(t.length<2)return 0;let count=0;
@@ -4234,40 +4268,63 @@ function rerender(){const t=document.querySelector("section:not(.hide)");if(t)sh
 // ================= GUIDE (How to use the quiz) =================
 const GUIDE=[
 ["🧭","Getting around",[
+ "Five sections at the bottom: <b>Dashboard</b>, <b>Quiz</b>, <b>Flashcards</b>, <b>Material</b> and <b>Progress</b>. The gear at the top opens <b>Settings</b>.",
  "Every page and game has a way back: <b>← Back</b>, <b>← Arcade</b>, <b>End game</b> or <b>Done</b>. Pop-ups close with ✕. Tap the gear again to close Settings.",
- "Most numbers can be tapped: the 🔥 streak shows your practice calendar, Accuracy shows each lesson, Cards due starts your review, and badges show how to earn them.",
- "Pinch to zoom works in Material and the lesson notes. Tap a page picture to open it full screen.",
- "If a message comes in, reply and come back. The quiz opens where you left it, and timed games pause."]],
-["🏠","Your daily routine",[
+ "On Android, the phone's own back button goes back one screen. It asks first before leaving a game or a quiz.",
+ "Most numbers can be tapped: the 🔥 streak, Accuracy, Cards due, the progress tiles and the badges all open something.",
+ "Pinch to zoom works in Material and the lesson notes. Tap a page picture to open it full screen. Everywhere else the screen stays still.",
+ "If a message comes in, reply and come back. The quiz opens where you left it: same question, same card, same lesson. Timed games pause."]],
+["🏠","Dashboard and your daily routine",[
  "Open the quiz from the same Home Screen icon every day.",
- "On the Dashboard, tap <b>Start today's session</b>. It takes about 10 minutes: due flashcards, a 10-question Smart quiz, then a surprise game.",
- "You can also tap one step on its own: ① Cards, ② Smart quiz or ③ the game.",
- "The ring at the top fills as you answer and review cards. Change the daily goal in Settings."]],
+ "Tap <b>Start today's session</b>. It takes about 10 minutes: due flashcards, a 10-question Smart quiz, then a surprise game. You can also tap one step on its own.",
+ "The <b>ring</b> fills as you answer and review cards, until you reach your daily goal.",
+ "<b>Streak</b> 🔥 counts the days in a row you practise. Tap it for your calendar: red days are practice days, dashed circles are missed days, and today has a ring.",
+ "<b>Level</b>, <b>Accuracy</b> (tap it to see each lesson) and <b>Cards due</b> (tap it to start them).",
+ "<b>Your progress</b>: six tiles for Questions answered, Mistakes to fix, Mistakes fixed, Bookmarked, Flashcards seen and Cards well learned. Tap any tile to see the list.",
+ "<b>Focus areas</b> show the lessons that need a little more practice. Tap one to practise it."]],
 ["📝","Quiz",[
  "<b>Smart quiz</b> picks the right mix for you: about 30% mistakes and due questions, 60% your current lesson and 10% older lessons.",
- "<b>Customize</b> lets you choose lessons, topics and question types.",
- "<b>Lesson test</b>: 20 questions. Score 80% or more to complete the lesson (+50 points).",
- "After a quiz: <b>Retry wrong answers</b> gives you a second go, <b>New quiz</b> starts again and <b>Done</b> takes you back to where you started.",
- "🔊 plays the Spanish. The bookmark saves a question for later. After you answer, a short explanation and a link to the lesson notes appear.",
- "<b>Arcade</b> has 11 games, including Café Madrid, where you talk your way through real situations."]],
+ "<b>Customize</b> lets you choose lessons, topics, question types and how many questions. <b>Reading</b> questions include 70 short stories.",
+ "<b>Lesson test</b>: 20 questions from one lesson. Get 80% (16 of 20) to pass and complete the lesson (+50 points). Skipped questions count as wrong. You can try again as often as you like.",
+ "<b>Mistakes review</b> brings back the questions you got wrong. <b>Bookmarks</b> keeps the ones you saved.",
+ "🔊 plays the Spanish. The bookmark saves a question for later. <b>Skip</b> moves on, and you can come back to skipped questions at the end. The numbered dots show which are right, wrong or still open.",
+ "The 📖 book button next to the bookmark opens the notes right at the part this question is about, with the word highlighted. You can use it before or after answering. After a wrong answer it glows and stays light red, as a gentle reminder.",
+ "Tap the lesson name at the top of a question (for example “Lesson 12”) to open that lesson's notes from the beginning.",
+ "After a quiz: <b>Retry wrong answers</b> or <b>Answer skipped</b> give you a second go, <b>New quiz</b> starts again and <b>Done</b> takes you back to where you started."]],
 ["⌨️","Typed answers",[
  "Capital letters and punctuation never matter. “Yo hablo” and “Hablo” both count.",
  "<b>Normal</b>: a missing accent or a small typo in a longer word still counts, with the correction shown. A slip that makes a different word, like hablo for habló or rojo for roja, is marked wrong.",
  "<b>Easy</b> is more forgiving. <b>Hard</b> needs every accent and letter exact.",
  "The <b>Difference</b> line marks exactly what was wrong.",
  "If you think your answer is right but it was marked wrong, tap <b>My answer should be accepted</b>. It goes to <b>Answers to check</b> in Settings, where you can send the list."]],
+["🎮","Arcade: 11 games",[
+ "<b>☕ Café Madrid</b>: talk your way through real situations. Each choice changes the conversation.",
+ "<b>🌃 Word Rush</b>: type the Spanish before each falling word reaches the ground. Each wave gets faster.",
+ "<b>🧱 Sentence Builder</b>: tap the words in the right order to match the English.",
+ "<b>⏱️ Conjugation Sprint</b>: choose a tense, then type the right verb form for each person as fast as you can. Press Enter after each one.",
+ "<b>🎧 Listen &amp; Write</b>: type the sentence you hear. 🐢 plays it slower.",
+ "<b>⚖️ El or La?</b>: choose the right article before time runs out.",
+ "<b>⚔️ Ser or estar? / Saber or conocer?</b>: pick the right verb for each sentence.",
+ "<b>🟩 Palabra del día</b>: guess today's five-letter word in six tries. Green is the right place, yellow is in the word but elsewhere, grey is not in the word.",
+ "<b>🧩 Match the pairs</b>: tap a Spanish word, then its English meaning.",
+ "<b>⚡ Speed round</b>: answer as many as you can in 60 seconds.",
+ "<b>❤️ Survival</b>: questions get harder; three mistakes and the game ends.",
+ "Timers follow your difficulty: a little longer on Easy, shorter on Hard. Every game shows your best score."]],
 ["🃏","Flashcards",[
- "Tap the card to flip it, then choose <b>I knew it</b> or <b>Still learning</b>.",
+ "<b>Today's review</b> shows the cards that are due. Or choose any deck by topic, and the direction: Spanish → English or English → Spanish.",
+ "Tap the card to flip it, 🔊 to listen, then choose <b>I knew it</b> or <b>Still learning</b>.",
  "Cards you know come back after 1, 3, 7, 14 and 30 days. Cards you're still learning come back sooner.",
- "Choose cards by topic, or practise the ones due today."]],
+ "Tap <b>Flashcards seen</b> or <b>Cards well learned</b> to see those lists."]],
 ["📖","Material",[
  "All 65 lessons, with the notes cleaned up and typos fixed.",
  "Search any word: results are highlighted in yellow, and the lesson opens with the word marked.",
- "Lessons 25 and 63 show the original pages as pictures."]],
+ "Each lesson has <b>Practise lesson</b> and <b>Lesson test</b>.",
+ "Lessons 25 and 63 show the original pages as pictures. Tap a picture to zoom."]],
 ["📊","Progress, points and levels",[
  "Points: +10 for a correct answer the first time that day, +3 for the same question again that day, +2 for a wrong answer the first time that day.",
  "Flashcards: +3 for I knew it, +1 for Still learning. Games: +5 per correct answer. Café Madrid: +10 per natural reply. Lesson test passed: +50.",
  "Tap the Level card to see all 8 levels and how to earn points.",
+ "Tap <b>Streak</b>, <b>Answered</b>, <b>Accuracy</b> or <b>Cards</b> for details, and any <b>badge</b> to see how to earn it.",
  "<b>Recent quizzes</b>: open one to see your answers, or tap <b>Retake this quiz</b>. Your original score never changes.",
  "Fixing a mistake later removes it from your Mistakes list, but your original score stays."]],
 ["💊","Vitamin D",[
@@ -4275,15 +4332,20 @@ const GUIDE=[
  "Tap <b>Taken ✓</b>, or <b>Took it earlier?</b> to choose the day you actually took it.",
  "Your weekly record is in Settings."]],
 ["⚙️","Settings",[
- "Mode: Encouragement or Practice.",
- "Difficulty, daily goal, Latin American words, light or dark theme, text size, sound and voice.",
- "<b>Back up &amp; restore</b>: your progress is saved only on this phone. Make a backup every week, and always before changing phones or deleting the icon."]]
+ "<b>← Back</b> at the top, or tap the gear again, returns to where you were.",
+ "Mode: Encouragement or Practice. Daily goal and difficulty (Easy, Normal or Hard).",
+ "Latin American words, light or dark theme, and text size.",
+ "<b>Sound effects</b>: gentle sounds only for right and wrong answers, finished quizzes and rewards, with <b>Volume</b> Soft or Normal. The phone's silent mode mutes them.",
+ "<b>Vibration</b>: a light tap for right and wrong answers, on phones that allow it. Voice speed and accent.",
+ "<b>Answers to check</b>: the answers you asked to be accepted, ready to send.",
+ "<b>Back up &amp; restore</b>: your progress is saved only on this phone. Make a backup every week, and always before changing phones or deleting the icon.",
+ "<b>Reset all progress</b> starts again from zero. Make a backup first."]]
 ];
 const GUIDE_SWEET=["♥","Para ti",[
- "<b>Quietly yours</b>: a new line opens on each day you practise, 30 lines in each of 6 chapters. Finished chapters stay readable.",
- "<b>Photo pieces</b>: win up to 3 pieces a day in the games to complete each photo.",
- "<b>Closer to Arsi</b>: the meter fills with every practice day and every lesson you master.",
- "<b>Heart trophies</b> unlock as you keep going. And tap the signature at the bottom of the menu now and then."]];
+ "<b>Quietly yours</b>: a new line opens on each day you practise, 30 lines in each of 6 chapters. Tap the letter to read it in a larger window. Finished chapters stay readable.",
+ "<b>Photo pieces</b>: win up to 3 pieces a day to complete each photo. Tap the puzzle to see today's pieces.",
+ "<b>Closer to Arsi</b>: the meter fills with every practice day and every lesson you master. Tap it to see how far you've come.",
+ "<b>Heart trophies</b> unlock as you keep going; tap one to see how to earn it. And tap the name at the bottom of the page now and then."]];
 function guideHTML(){
  const secs=GUIDE.concat(SWEET()?[GUIDE_SWEET]:[]);
  return `<div class="guide">${secs.map(([em,t,items])=>`<details class="gsec"><summary><span class="gem">${em}</span>${esc(t)}</summary><ul>${items.map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}</div>
