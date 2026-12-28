@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#B5121B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Spanish">
@@ -667,6 +667,27 @@ html[data-theme=dark] mark.difw{text-decoration-color:#F0646C}
 .gem{font-size:1.1rem}
 .gsec ul{margin:.6rem 0 .8rem;padding:0 1rem 0 2rem}
 .gsec li{margin:.35rem 0;line-height:1.45;font-size:.92rem}
+/* zoom control */
+html{touch-action:manipulation}
+.pageimg{cursor:zoom-in}
+.imgview{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.92);overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:center;padding:3.4rem .4rem 2.4rem}
+.imgview img{width:100%;max-width:900px;height:auto;background:#fff;border-radius:6px}
+.imgview .imgx{position:fixed;top:max(.7rem,env(safe-area-inset-top));right:.7rem;background:#fff;color:#222;z-index:301}
+.imgview .imghint{position:fixed;bottom:max(.7rem,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#ddd;font-size:.8rem}
+/* back buttons, tappable tiles, streak calendar */
+.backtop{margin:0 0 .3rem;padding-left:.2rem}
+.tagbtn{border:0;cursor:pointer;font:inherit;display:inline-flex;align-items:center;gap:.25rem}
+.tagbtn svg{width:.85em;height:.85em}
+.badge[data-badge],.kpi.tap,.streakbox,#sk2{cursor:pointer}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:.3rem;text-align:center;max-width:340px;margin:0 auto}
+.cal b{font-size:.72rem;color:var(--mut)}
+.cday{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:.82rem;color:var(--mut);background:var(--soft,rgba(0,0,0,.04))}
+.cday.on{background:var(--red);color:#fff;font-weight:700}
+.cday.now{outline:2px solid var(--red);outline-offset:1px}
+.cday.fut{opacity:.35}
+.accrow{display:flex;align-items:center;gap:.6rem;width:100%;padding:.55rem .2rem;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.accrow>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.accrow .bar{height:7px;border-radius:4px;overflow:hidden;background:var(--line);display:block}
 </style>
 </head>
 <body>
@@ -2497,7 +2518,7 @@ function markActive(){
  const h=new Date().getHours();if(h<9)S.flags.early=1;if(h>=22)S.flags.night=1;
  const t=today();if(S.streak.last===t)return;
  S.streak.count=(S.streak.last===addDays(-1))?S.streak.count+1:1;
- S.streak.best=Math.max(S.streak.best,S.streak.count);S.streak.last=t;S.pdays=(S.pdays||0)+1;save();drawStreak();
+ S.streak.best=Math.max(S.streak.best,S.streak.count);S.streak.last=t;S.pdays=(S.pdays||0)+1;if(!S.dlist)S.dlist=[];if(!S.dlist.includes(t))S.dlist.push(t);if(S.dlist.length>400)S.dlist=S.dlist.slice(-400);save();drawStreak();
  if(SWEET())pendingCelebrations.push(()=>{if(S.pdays<=CHAPTERS.reduce((a,x)=>a+x.length,0))toast("💌 A new line is waiting for you ♥")});
 }
 function drawStreak(){const c=curStreak();$("#sk1").textContent=c+" day"+(c===1?"":"s");$("#sk2").innerHTML=ico("flame")+" "+c}
@@ -2774,7 +2795,7 @@ function startQuiz(list,opt){
  opt=opt||{};
  if(!list.length){toast(opt.empty||"No questions here yet. Try other lessons or types.");return}
  stopGame();
- quiz={items:list.map(q=>({q,order:q.o?(q.t==="tf"?[0,1]:shuffle(q.o.map((_,i)=>i))):null,user:null,ok:null,sel:null})),i:0,done:false,run:0,mode:opt.mode||"normal",label:opt.label||"",lesson:opt.lesson||null};
+ quiz={items:list.map(q=>({q,order:q.o?(q.t==="tf"?[0,1]:shuffle(q.o.map((_,i)=>i))):null,user:null,ok:null,sel:null})),i:0,done:false,run:0,mode:opt.mode||"normal",label:opt.label||"",lesson:opt.lesson||null,from:(typeof curTab!=="function")?"quiz":(curTab()==="quiz"&&quiz&&quiz.from)||curTab()};
  showTab("quiz");
 }
 function startSmart(n){startQuiz(smartList(n),{mode:"smart",label:"Smart quiz"})}
@@ -2846,7 +2867,7 @@ function drawQuiz(){
   <div class="qhead"><span><b style="color:var(--ink)">Question ${quiz.i+1}</b> of ${N}</span><span>${cor} correct, ${att} answered</span></div>
   <div class="bar"><div style="width:${(att/N*100).toFixed(1)}%"></div></div>
   <div class="qtop">
-   <div class="qmeta"><span class="tag red">${TYPE_NAME[q.t]}</span><span class="tag">${esc(lessonLabel(q.l))}</span></div>
+   <div class="qmeta"><span class="tag red">${TYPE_NAME[q.t]}</span>${nid?`<button class="tag tagbtn" data-note="${nid}" aria-label="Open ${esc(lessonTitle(nid))} notes">${esc(lessonLabel(q.l))} ${ico("book")}</button>`:`<span class="tag">${esc(lessonLabel(q.l))}</span>`}</div>
    <div class="qtools">${nid?`<button class="iconbtn" data-note="${nid}" title="Lesson notes" aria-label="Lesson notes">${ico("book")}</button>`:""}<button class="iconbtn ${bm?"on":""}" id="bm" title="Bookmark for review" aria-label="Bookmark">${ico("bm")}</button></div>
   </div>
   ${body}
@@ -2951,6 +2972,7 @@ function drawResults(){
    ${sk?`<button class="btn out" id="rs">${ico("skip")} Answer skipped (${sk})</button>`:""}
    ${quiz.mode==="test"&&!quiz.passed?`<button class="btn out" id="rn">${ico("book")} Read the notes</button>`:""}
    <button class="btn plain" id="nq">${ico("play")} New quiz</button>
+   <button class="btn plain" id="qdone">${ico("check")} Done</button>
   </div>
   ${quiz.mode==="retry"?"":`<p class="mut center" style="margin:.8rem 0 0">This score is saved now. Fixing mistakes later won't change it.</p>`}
  </div>
@@ -2963,6 +2985,7 @@ function drawResults(){
  if($("#rs"))$("#rs").onclick=()=>startQuiz(skipped.map(x=>x.q),{mode:quiz.mode==="retry"?"retry":"normal",label:"Skipped questions"});
  if($("#rn"))$("#rn").onclick=()=>{const l=quiz.lesson;quiz=null;matView=l;showTab("mat")};
  $("#nq").onclick=()=>{quiz=null;drawQuizHome();window.scrollTo(0,0)};
+ $("#qdone").onclick=quizDone;
  bindRows(el);
 }
 function revItem(x,skip){
@@ -3068,7 +3091,7 @@ function drawList(kind){
  el.innerHTML=`<div class="ph"><h1>${title}</h1><p>${sub}</p><div class="rule"></div></div>
  <div class="card"><div class="row"><button class="btn plain" id="lback">${ico("left")} Back</button>${action}</div>
  ${items.length?body:`<div class="empty">${empty}</div>`}</div>`;
- $("#lback").onclick=()=>{drawList.back?drawList.back():drawQuizHome();drawList.back=null;window.scrollTo(0,0)};
+ el.querySelector("#lback").onclick=()=>{const f=drawList.back;drawList.back=null;if(f)f();else drawQuizHome();window.scrollTo(0,0)};
  if($("#lpr"))$("#lpr").onclick=()=>kind==="mis"?startMistakes():startQuiz(shuffle(items).slice(0,kind==="bm"?items.length:30),{mode:"normal",label:kind==="bm"?"Bookmarks":"Practice"});
  bindRows(el,()=>{const y=window.scrollY;drawList(kind);window.scrollTo(0,y)});
  window.scrollTo(0,0);
@@ -3080,7 +3103,7 @@ function drawCardList(kind){
  let body="";TOPICS.concat([["love","🌹","Palabras de amor"]]).forEach(t=>{const l=m.get(t[0]);if(!l)return;body+=`<div class="lgrp">${t[1]} ${esc(t[2])} (${l.length})</div>`+l.map(c=>{const s=S.cards[c.id];return `<div class="crow"><div class="cm"><b>${esc(c.es)}</b><span>${esc(c.en)}</span></div>${canSpeak()?`<button class="say" data-say="${esc(c.es)}" aria-label="Listen">${ico("vol")}</button>`:""}<span class="tag ${s.box>=3?"ok":""}">${s.next<=today()?"Due today":"Next: "+fmtDate(s.next)}</span></div>`}).join("")});
  el.innerHTML=`<div class="ph"><h1>${kind==="learned"?"Cards well learned":"Flashcards seen"}</h1><p>${kind==="learned"?items.length+" cards you knew 3 times in a row. They come back after 7 days or more.":items.length+" cards seen so far."}</p><div class="rule"></div></div>
  <div class="card"><div class="row"><button class="btn plain" id="lback">${ico("left")} Back</button></div>${items.length?body:`<div class="empty">${kind==="learned"?"No cards well learned yet. A card gets here after you tap \u201cI knew it\u201d 3 times in a row on different days.":"No flashcards reviewed yet."}</div>`}</div>`;
- $("#lback").onclick=()=>{drawCardsHome();window.scrollTo(0,0)};bindSay(el);window.scrollTo(0,0);
+ el.querySelector("#lback").onclick=()=>{const f=drawCardList.back;drawCardList.back=null;if(f)f();else drawCardsHome();window.scrollTo(0,0)};bindSay(el);window.scrollTo(0,0);
 }
 function drawHistory(h){
  const its=(h.it||[]).map(([id,ok])=>({q:QBY[id],ok})).filter(x=>x.q);
@@ -3148,7 +3171,7 @@ function drawCardsHome(){
  el.innerHTML=`
  <div class="ph"><h1>Flashcards</h1><p>Spaced review: cards you miss come back sooner.</p><div class="rule"></div></div>
  <div class="grid g3" style="margin-bottom:1rem">
-  <div class="kpi"><div class="k">${ico("clock")} Due today</div><div class="v">${due}</div></div>
+  <div class="kpi tap" id="c-due" role="button" tabindex="0"><div class="k">${ico("clock")} Due today</div><div class="v">${due}</div></div>
   <div class="kpi tap" data-clist="cards" role="button" tabindex="0"><div class="k">${ico("cards")} Seen</div><div class="v">${seen}</div><div class="s">Tap to open</div></div>
   <div class="kpi tap" data-clist="learned" role="button" tabindex="0"><div class="k">${ico("star")} Well learned</div><div class="v">${learned}</div><div class="s">Tap to open</div></div>
  </div>
@@ -3173,6 +3196,7 @@ function drawCardsHome(){
  el.querySelectorAll("[data-deck]").forEach(b=>b.onclick=()=>{S.prefs.fcCat=b.dataset.deck;save();keep()});
  el.querySelectorAll("[data-dir]").forEach(b=>b.onclick=()=>{S.prefs.dir=b.dataset.dir;save();keep()});
  el.querySelectorAll("[data-fn]").forEach(b=>b.onclick=()=>{S.prefs.fcN=+b.dataset.fn;save();keep()});
+ if($("#c-due"))$("#c-due").onclick=()=>startCards("__due");
  el.querySelectorAll("[data-clist]").forEach(b=>{const f=()=>drawCardList(b.dataset.clist);b.onclick=f;b.onkeydown=e=>{if(e.key==="Enter")f()}});
  $("#fccat").onchange=e=>{if(e.target.value){S.prefs.fcCat=e.target.value;save();keep()}};
  $("#fcgo").onclick=()=>startCards();
@@ -3227,12 +3251,12 @@ function openSheet(kicker,title,body,narrow){
  bg.onclick=e=>{if(e.target===bg)closeSheet()};$("#sheetx").onclick=closeSheet;try{$("#sheetx").focus({preventScroll:true})}catch(e){}
  return bg;
 }
-function closeSheet(){const s=$("#sheet");if(s){s.remove();document.body.classList.remove("noscroll");if(sheetPrevFocus&&sheetPrevFocus.focus&&document.contains(sheetPrevFocus))try{sheetPrevFocus.focus({preventScroll:true})}catch(e){}}}
+function closeSheet(){const s=$("#sheet");if(s){s.remove();setTimeout(()=>{if(typeof zoomCheck==="function")zoomCheck()},0);document.body.classList.remove("noscroll");if(sheetPrevFocus&&sheetPrevFocus.focus&&document.contains(sheetPrevFocus))try{sheetPrevFocus.focus({preventScroll:true})}catch(e){}}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($(".mbg"))return;closeSheet()}});
 function notesHTML(l){return l.parts.map(p=>`${l.parts.length>1?`<h3 class="parth">${esc(p.title)}</h3>`:""}${p.html?`<div class="notes">${p.html}</div>`:""}${p.img?p.img.map((src,i)=>`<img class="pageimg" loading="lazy" src="${src}" alt="${esc(p.title)}, page ${i+1}">`).join(""):""}`).join("")}
 function openNotes(id,term){
  const l=LBY[id];if(!l)return;
- const bg=openSheet(l.num?"Lesson "+l.num:"Bonus",l.name,notesHTML(l));
+ const bg=openSheet(l.num?"Lesson "+l.num:"Bonus",l.name,notesHTML(l));setZoom(true);
  if(term){const n=highlight(bg.querySelector(".sheetbd"),term);if(n){const m=bg.querySelector(".sheetbd mark");if(m)setTimeout(()=>m.scrollIntoView({block:"center"}),60)}}
 }
 function bindNotes(el){el.querySelectorAll("[data-note]").forEach(b=>b.onclick=()=>openNotes(b.dataset.note,b.dataset.term||""))}
@@ -3404,10 +3428,10 @@ function drawHome(){
  </div>
  ${SWEET()?paraTiCard():""}
  <div class="grid g4" style="margin-bottom:1rem">
-  <div class="kpi"><div class="k">${ico("flame")} Streak</div><div class="v">${curStreak()}</div><div class="s">Best: ${S.streak.best} day${S.streak.best===1?"":"s"}</div></div>
+  <div class="kpi tap" data-streak role="button" tabindex="0"><div class="k">${ico("flame")} Streak</div><div class="v">${curStreak()}</div><div class="s">Best: ${S.streak.best} day${S.streak.best===1?"":"s"}</div></div>
   <div class="kpi tap" id="h-level" role="button" tabindex="0"><div class="k">${ico("star")} Level ${lv.i+1}</div><div class="v sm">${esc(lv.name)}</div><div class="s">${S.xp.toLocaleString()} points</div><div class="bar thin"><div style="width:${lv.pct}%"></div></div></div>
-  <div class="kpi"><div class="k">${ico("target")} Accuracy</div><div class="v">${T.accA?acc+"%":"–"}</div><div class="s">First attempts</div></div>
-  <div class="kpi"><div class="k">${ico("clock")} Cards due</div><div class="v">${due}</div><div class="s">${due?"Ready to review":"All done"}</div></div>
+  <div class="kpi tap" data-acc role="button" tabindex="0"><div class="k">${ico("target")} Accuracy</div><div class="v">${T.accA?acc+"%":"–"}</div><div class="s">First attempts</div></div>
+  <div class="kpi tap" id="h-due" role="button" tabindex="0"><div class="k">${ico("clock")} Cards due</div><div class="v">${due}</div><div class="s">${due?"Ready to review":"All done"}</div></div>
  </div>
  <div class="card"><h2>${ico("book")} Your progress</h2>
   <div class="tiles t3">
@@ -3423,9 +3447,10 @@ function drawHome(){
  el.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>startStep(b.dataset.step));
  $("#h-cards").onclick=()=>{S.prefs.fcCat="__today";save();startCards("__today")};
  const lvl=$("#h-level");lvl.onclick=()=>openLevels();lvl.onkeydown=e=>{if(e.key==="Enter")openLevels()};
- el.querySelectorAll("[data-list]").forEach(r=>{const k=r.dataset.list,f=()=>{if(k==="cards"||k==="learned")drawCardList(k);else{drawList.back=()=>showTab("home");drawList(k)}};r.onclick=f;r.onkeydown=e=>{if(e.key==="Enter")f()}});
+ el.querySelectorAll("[data-list]").forEach(r=>{const k=r.dataset.list,f=()=>{if(k==="cards"||k==="learned"){drawCardList.back=()=>showTab("home");drawCardList(k)}else{drawList.back=()=>showTab("home");drawList(k)}};r.onclick=f;r.onkeydown=e=>{if(e.key==="Enter")f()}});
  el.querySelectorAll("[data-wl]").forEach(r=>r.onclick=()=>{matView=r.dataset.wl;showTab("mat")});
  if($("#h-weak"))$("#h-weak").onclick=startMistakes;
+ if($("#h-due"))$("#h-due").onclick=()=>startCards("__due");
  if($("#paratik"))$("#paratik").onclick=()=>showTab("love");
  if(sp&&S.special!==today()){S.special=today();save();setTimeout(()=>confetti(60),300)}
 }
@@ -3504,15 +3529,15 @@ function drawProg(){
  el.innerHTML=`
  <div class="ph"><h1>Progress</h1><p>Your learning record, saved in this quiz on this device.</p><div class="rule"></div></div>
  <div class="grid g4" style="margin-bottom:1rem">
-  <div class="kpi"><div class="k">${ico("flame")} Streak</div><div class="v">${curStreak()}</div><div class="s">Best ${S.streak.best}</div></div>
-  <div class="kpi"><div class="k">${ico("quiz")} Answered</div><div class="v">${T.answered.toLocaleString()}</div><div class="s">${T.correct.toLocaleString()} correct</div></div>
-  <div class="kpi"><div class="k">${ico("target")} Accuracy</div><div class="v">${T.accA?acc+"%":"–"}</div><div class="s">First attempts only</div></div>
-  <div class="kpi"><div class="k">${ico("cards")} Cards</div><div class="v">${T.cardsReviewed.toLocaleString()}</div><div class="s">Reviews done</div></div>
+  <div class="kpi tap" data-streak role="button" tabindex="0"><div class="k">${ico("flame")} Streak</div><div class="v">${curStreak()}</div><div class="s">Best ${S.streak.best}</div></div>
+  <div class="kpi tap" id="p-ans" role="button" tabindex="0"><div class="k">${ico("quiz")} Answered</div><div class="v">${T.answered.toLocaleString()}</div><div class="s">${T.correct.toLocaleString()} correct</div></div>
+  <div class="kpi tap" data-acc role="button" tabindex="0"><div class="k">${ico("target")} Accuracy</div><div class="v">${T.accA?acc+"%":"–"}</div><div class="s">First attempts only</div></div>
+  <div class="kpi tap" id="p-cards" role="button" tabindex="0"><div class="k">${ico("cards")} Cards</div><div class="v">${T.cardsReviewed.toLocaleString()}</div><div class="s">Reviews done</div></div>
  </div>
  <div class="card"><h2>${ico("star")} Level</h2>${levelsHTML()}</div>
  ${SWEET()?trophiesCard():""}
  <div class="card"><h2>${ico("trophy")} Badges <span class="sub">${earned} earned</span></h2>
-  ${(()=>{const bd=b=>`<div class="badge ${S.badges[b.id]?"got":""}" title="${esc(b.d)}"><span class="be">${b.e}</span><b>${esc(b.n)}</b><span>${S.badges[b.id]?fmtDate(S.badges[b.id]):esc(b.d)}</span></div>`;const main=BADGES.filter(b=>!b.id.startsWith("L_")),les=BADGES.filter(b=>b.id.startsWith("L_"));return `<div class="badges">${main.map(bd).join("")}</div><details class="lb"><summary>Lesson badges (${les.filter(b=>S.badges[b.id]).length} of ${les.length})</summary><div class="badges">${les.map(bd).join("")}</div></details>`})()}
+  ${(()=>{const bd=b=>`<div class="badge ${S.badges[b.id]?"got":""}" title="${esc(b.d)}" data-badge="${b.id}" role="button" tabindex="0"><span class="be">${b.e}</span><b>${esc(b.n)}</b><span>${S.badges[b.id]?fmtDate(S.badges[b.id]):esc(b.d)}</span></div>`;const main=BADGES.filter(b=>!b.id.startsWith("L_")),les=BADGES.filter(b=>b.id.startsWith("L_"));return `<div class="badges">${main.map(bd).join("")}</div><details class="lb"><summary>Lesson badges (${les.filter(b=>S.badges[b.id]).length} of ${les.length})</summary><div class="badges">${les.map(bd).join("")}</div></details>`})()}
  </div>
  <div class="card"><h2>${ico("chart")} Lessons</h2>
   <div class="tiles">${COURSE.filter(l=>lessonQs(l.id).length).map(l=>{const m=lessonMastery(l.id),d=lessonDone(l.id),p=d?Math.max(m.pct,80):m.pct;return `<div class="ltile" data-pl="${l.id}" role="button" tabindex="0"><div class="mring">${ringSVG(p,58,6,d?"var(--ok)":m.seen?"var(--red)":"var(--line)")}<b>${d?ico("check"):p+"%"}</b></div><div class="ln">${esc(lessonTitle(l.id))}</div><div class="ls">${esc(l.short)}</div><div class="ls">${m.seen?m.seen+" tried":"Not started"}</div>${S.ltest[l.id]&&S.ltest[l.id].pass?`<div class="ls c-ok">Test passed ✓</div>`:"<div>"}</div></div>`}).join("")}</div>
@@ -3531,6 +3556,7 @@ function drawSet(){
  const seg=(key,opts,val)=>`<div class="seg">${opts.map(([v,n])=>`<button data-${key}="${v}" class="${val===v?"on":""}">${n}</button>`).join("")}</div>`;
  const sw=(key,on,title,sub)=>`<div class="toggle"><div><b>${title}</b><span>${sub}</span></div><button class="sw ${on?"on":""}" data-sw="${key}" role="switch" aria-checked="${on}" aria-label="${esc(title)}"></button></div>`;
  el.innerHTML=`
+ <button class="btn plain sm backtop" id="setback">${ico("left")} Back</button>
  <div class="ph"><h1>Settings</h1><p>Make the quiz work the way you like.</p><div class="rule"></div></div>
  <div class="card guidecard"><h2>${ico("book")} How to use the quiz</h2><p class="mut" style="margin:0 0 .8rem">Everything in one place: daily routine, quizzes, typed answers, points, Vitamin D and backups.</p><button class="btn wide" data-guide>${ico("book")} Open the guide</button></div>
  <div class="card"><h2>${ico("heart")} Mode</h2>
@@ -3711,7 +3737,7 @@ function startMatch(){
  const deck=shuffle(dueToday().filter(ok)).concat(shuffle(cardsVisible().filter(ok)));const pk=[];
  for(const c of deck){if(pk.length>=6)break;if(pk.some(p=>p.id===c.id||p.en===c.en||p.es===c.es))continue;pk.push(c)}
  Object.assign(game,{cards:pk,left:shuffle(pk.map(c=>c.id)),right:shuffle(pk.map(c=>c.id)),done:[],selL:null,selR:null,miss:0,start:Date.now(),wrong:null});
- gameTimer=setInterval(()=>{const t=$("#gtime");if(t&&game&&!game.over)t.textContent=fmtSec((Date.now()-game.start)/1000)},500);drawGame();
+ gameTimer=setInterval(()=>{if(document.hidden)return;const t=$("#gtime");if(t&&game&&!game.over)t.textContent=fmtSec((Date.now()-game.start)/1000)},500);drawGame();
 }
 function drawMatch(){
  const el=$("#tab-quiz"),C=Object.fromEntries(game.cards.map(c=>[c.id,c]));
@@ -3741,7 +3767,7 @@ function startSpeed(){
  const list=QS.filter(q=>q.t==="mc"||q.t==="tf");
  Object.assign(game,{queue:pick(list,list.length),i:0,score:0,wrongs:[],dur:60000*TM(),end:Date.now()+60000*TM(),flash:null});
  game.queue.forEach(q=>q._ord=q.t==="tf"?[0,1]:shuffle(q.o.map((_,i)=>i)));
- gameTimer=setInterval(()=>{if(!game||game.type!=="speed"||game.over)return;const left=game.end-Date.now();if(left<=0){finishSpeed();return}const t=$("#gtime"),b=$("#gbar");if(t)t.textContent=Math.ceil(left/1000)+"s";if(b)b.style.width=(left/game.dur*100)+"%"},200);drawGame();
+ gameTimer=setInterval(()=>{if(document.hidden)return;if(!game||game.type!=="speed"||game.over)return;const left=game.end-Date.now();if(left<=0){finishSpeed();return}const t=$("#gtime"),b=$("#gbar");if(t)t.textContent=Math.ceil(left/1000)+"s";if(b)b.style.width=(left/game.dur*100)+"%"},200);drawGame();
 }
 function finishSpeed(){const nb=best("speedBest",game.score);endGame({win:game.score>=10,title:"Time is up!",newBest:nb,stats:[[game.score,"Correct","c-ok"],[game.wrongs.length,"Wrong","c-bad"],[S.games.speedBest||0,"Best score"]],review:game.wrongs.map(q=>[q.q,correctText(q),q.e])})}
 function drawSpeed(){
@@ -3831,7 +3857,7 @@ const ALL_VERBS=REG_VERBS.map(v=>v[0]).concat(Object.keys(IRR_VERBS));
 const verbEn=v=>(IRR_VERBS[v]&&IRR_VERBS[v].en)||(REG_VERBS.find(x=>x[0]===v)||[])[1]||"";
 function conjNext(){const tenses=game.opt.tense==="mix"?Object.keys(TENSES):[game.opt.tense];const v=rnd(ALL_VERBS),t=rnd(tenses),p=Math.floor(Math.random()*6);game.cur={v,t,p,a:conjugate(v,t)[p]};game.fb=null}
 function startConj(){Object.assign(game,{score:0,wrongs:[],dur:60000*TM(),end:Date.now()+60000*TM()});conjNext();
- gameTimer=setInterval(()=>{if(!game||game.over)return;const left=game.end-Date.now();if(left<=0){finishConj();return}const t=$("#gtime"),b=$("#gbar");if(t)t.textContent=Math.ceil(left/1000)+"s";if(b)b.style.width=(left/game.dur*100)+"%"},200);drawGame()}
+ gameTimer=setInterval(()=>{if(document.hidden)return;if(!game||game.over)return;const left=game.end-Date.now();if(left<=0){finishConj();return}const t=$("#gtime"),b=$("#gbar");if(t)t.textContent=Math.ceil(left/1000)+"s";if(b)b.style.width=(left/game.dur*100)+"%"},200);drawGame()}
 function finishConj(){const nb=best("conjBest",game.score);endGame({win:game.score>=15,title:"Time is up!",newBest:nb,stats:[[game.score,"Correct","c-ok"],[game.wrongs.length,"Wrong","c-bad"],[S.games.conjBest||0,"Best"]],review:game.wrongs.slice(-10)})}
 function drawConj(){
  const el=$("#tab-quiz"),c=game.cur,left=Math.max(0,game.end-Date.now());
@@ -3849,7 +3875,7 @@ function drawConj(){
 }
 
 // ----- Listen & Write -----
-function startListen(){Object.assign(game,{rounds:shuffle(SENTENCES).slice(0,10),i:0,score:0,res:null,wrongs:[]});drawGame();setTimeout(()=>game&&speak(game.rounds[0].es),300)}
+function startListen(){Object.assign(game,{rounds:shuffle(SENTENCES).slice(0,10),i:0,score:0,res:null,wrongs:[]});drawGame();setTimeout(()=>{if(game&&game.type==="listen"&&game.rounds)speak(game.rounds[0].es)},300)}
 function drawListen(){
  const el=$("#tab-quiz"),r=game.rounds[game.i];
  el.innerHTML=`<div class="card">${gHead("🎧 Sentence "+(game.i+1)+" of 10","Score "+game.score)}
@@ -3868,7 +3894,7 @@ function drawListen(){
 
 // ----- El or La -----
 function startElla(){Object.assign(game,{queue:shuffle(NOUNS),i:0,score:0,wrongs:[],dur:45000*TM(),end:Date.now()+45000*TM(),flash:null});
- gameTimer=setInterval(()=>{if(!game||game.over)return;const left=game.end-Date.now();if(left<=0){finishElla();return}const t=$("#gtime"),b=$("#gbar");if(t)t.textContent=Math.ceil(left/1000)+"s";if(b)b.style.width=(left/game.dur*100)+"%"},200);drawGame()}
+ gameTimer=setInterval(()=>{if(document.hidden)return;if(!game||game.over)return;const left=game.end-Date.now();if(left<=0){finishElla();return}const t=$("#gtime"),b=$("#gbar");if(t)t.textContent=Math.ceil(left/1000)+"s";if(b)b.style.width=(left/game.dur*100)+"%"},200);drawGame()}
 function finishElla(){const nb=best("ellaBest",game.score);endGame({win:game.score>=15,title:"Time is up!",newBest:nb,stats:[[game.score,"Correct","c-ok"],[game.wrongs.length,"Wrong","c-bad"],[S.games.ellaBest||0,"Best"]],review:game.wrongs})}
 function drawElla(){
  const el=$("#tab-quiz"),n=game.queue[game.i%game.queue.length],left=Math.max(0,game.end-Date.now());
@@ -4063,7 +4089,7 @@ function drawLove(){
  if(!SWEET()){el.innerHTML=`<div class="card c"><p>This section is part of Encouragement Mode.</p><div class="row"><button class="btn" id="tos">Open Settings</button></div></div>`;$("#tos").onclick=()=>showTab("set");return}
  const c=chapterState(),pct=meterPct(),st=Math.floor(pct/10),p=currentPhoto(),pv=PREVIEW();
  const done=pv?Array.from({length:PHOTO_N},(_,i)=>i+1):S.album.done;
- el.innerHTML=`<div class="ph"><h1>Para ti ♥</h1><p>Little things from Arsi, unlocked by your practice.</p><div class="rule"></div></div>
+ el.innerHTML=`<button class="btn plain sm backtop" id="loveback">${ico("left")} Dashboard</button><div class="ph"><h1>Para ti ♥</h1><p>Little things from Arsi, unlocked by your practice.</p><div class="rule"></div></div>
  <div class="card"><h2>💞 Closer to Arsi</h2>
   <div class="meter"><div style="width:${pct}%"></div></div><div class="meterlab"><span>${pct}%</span><span>100%</span></div>
   <p class="center" style="margin:.7rem 0 0;font-style:italic">${st?esc(METER_MSG[st-1]):"Every day you practise and every lesson you master brings you closer ♥"}</p></div>
@@ -4136,7 +4162,7 @@ function drawOwn(){
  if(ownTab==="meter")body=`<div class="meter"><div style="width:${pct}%"></div></div><p class="center mut">${pct}% now. 1 point per practice day, 2 per lesson mastered; 150 points = 100%.</p><ol class="olist">${METER_MSG.map((m,i)=>`<li>${pct>=(i+1)*10?"✅":"🔒"} <b>${(i+1)*10}%</b> ${esc(m)}</li>`).join("")}</ol>`;
  if(ownTab==="album")body=PHOTO_N?`<div class="album">${Array.from({length:PHOTO_N},(_,i)=>i+1).map(k=>`<div><img src="${photoSrc(k)}" alt="Photo ${k}"><div class="mut center" style="font-size:.72rem">${k}.jpg<br>${S.album.done.includes(k)?"complete":(S.album.got[k]||[]).length+"/9"}</div></div>`).join("")}</div><ol class="olist" style="margin-top:1rem">${Array.from({length:PHOTO_N},(_,i)=>`<li>${esc(caption(i+1))}</li>`).join("")}</ol>`:`<div class="empty">No photos found yet. Upload photos to the <b>photos</b> folder on GitHub as 1.jpg, 2.jpg, 3.jpg… They appear here automatically.</div>`;
  if(ownTab==="claims")body=`<p class="mut">Typed answers Jiji marked as “should be accepted” on this phone. Send the list and they can be added in the next update.</p><div class="clbody">${claimsHTML(true)}</div>`;
- if(ownTab==="prev")body=`<p>Preview mode unlocks everything on <b>this device only</b>, so you can check every letter line, secret, trophy, photo and Café Madrid scene. It does not change any progress, and it is never copied into a backup.</p>
+ if(ownTab==="prev")body=`<p>Preview mode unlocks everything on <b>this device only</b>, so you can check every line of Quietly yours, every secret, trophy, photo and Café Madrid scene. It does not change any progress, and it is never copied into a backup.</p>
   <div class="toggle"><div><b>Preview mode</b><span>Shows a purple bar at the top while it is on.</span></div><button class="sw ${PREVIEW()?"on":""}" id="prevsw" role="switch" aria-checked="${PREVIEW()}"></button></div>
   <p class="mut">Use it on your phone only. Turn it off before you hand your phone to anyone.</p>`;
  el.innerHTML=`<div class="ph"><h1>Owner area</h1><p>Private, view only</p><div class="rule"></div></div>
@@ -4151,6 +4177,11 @@ function rerender(){const t=document.querySelector("section:not(.hide)");if(t)sh
 
 // ================= GUIDE (How to use the quiz) =================
 const GUIDE=[
+["🧭","Getting around",[
+ "Every page and game has a way back: <b>← Back</b>, <b>← Arcade</b>, <b>End game</b> or <b>Done</b>. Pop-ups close with ✕. Tap the gear again to close Settings.",
+ "Most numbers can be tapped: the 🔥 streak shows your practice calendar, Accuracy shows each lesson, Cards due starts your review, and badges show how to earn them.",
+ "Pinch to zoom works in Material and the lesson notes. Tap a page picture to open it full screen.",
+ "If a message comes in, reply and come back. The quiz opens where you left it, and timed games pause."]],
 ["🏠","Your daily routine",[
  "Open the quiz from the same Home Screen icon every day.",
  "On the Dashboard, tap <b>Start today's session</b>. It takes about 10 minutes: due flashcards, a 10-question Smart quiz, then a surprise game.",
@@ -4160,6 +4191,7 @@ const GUIDE=[
  "<b>Smart quiz</b> picks the right mix for you: about 30% mistakes and due questions, 60% your current lesson and 10% older lessons.",
  "<b>Customize</b> lets you choose lessons, topics and question types.",
  "<b>Lesson test</b>: 20 questions. Score 80% or more to complete the lesson (+50 points).",
+ "After a quiz: <b>Retry wrong answers</b> gives you a second go, <b>New quiz</b> starts again and <b>Done</b> takes you back to where you started.",
  "🔊 plays the Spanish. The bookmark saves a question for later. After you answer, a short explanation and a link to the lesson notes appear.",
  "<b>Arcade</b> has 11 games, including Café Madrid, where you talk your way through real situations."]],
 ["⌨️","Typed answers",[
@@ -4204,6 +4236,191 @@ function guideHTML(){
 function openGuide(){const bg=openSheet("Guide","How to use the quiz",guideHTML(),true);const f=bg.querySelector(".gsec");if(f)f.open=true}
 document.addEventListener("click",e=>{if(e.target.closest("[data-guide]"))openGuide()});
 
+// ================= ZOOM: only where she reads =================
+const VP_FIXED="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover";
+const VP_ZOOM="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover";
+let zoomOn=null;
+function setZoom(on){
+ on=!!on;if(zoomOn===on)return;zoomOn=on;
+ const m=document.querySelector('meta[name="viewport"]');if(m)m.setAttribute("content",on?VP_ZOOM:VP_FIXED);
+ document.body.classList.toggle("zoomok",on);
+}
+function zoomCheck(){
+ const mat=!$("#tab-mat").classList.contains("hide");
+ const notes=!!document.querySelector("#sheet .notes,#sheet .pageimg");
+ setZoom(mat||notes||!!$("#imgview"));
+}
+// iPhone ignores user-scalable=no, so block the pinch gesture itself outside reading screens
+document.addEventListener("gesturestart",e=>{if(!zoomOn)e.preventDefault()},{passive:false});
+document.addEventListener("gesturechange",e=>{if(!zoomOn)e.preventDefault()},{passive:false});
+document.addEventListener("touchmove",e=>{if(!zoomOn&&e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+let lastTouchEnd=0;
+document.addEventListener("touchend",e=>{const n=Date.now();if(!zoomOn&&n-lastTouchEnd<300&&!e.target.closest("input,textarea,select"))e.preventDefault();lastTouchEnd=n},{passive:false});
+// full-screen page picture
+function openImg(src,alt){
+ const v=document.createElement("div");v.id="imgview";v.className="imgview";v.setAttribute("role","dialog");v.setAttribute("aria-label",alt||"Page");
+ v.innerHTML=`<button class="iconbtn imgx" aria-label="Close">${ico("x")}</button><img src="${src}" alt="${esc(alt||"")}"><div class="imghint">Pinch to zoom</div>`;
+ document.body.appendChild(v);document.body.classList.add("noscroll");setZoom(true);
+ const close=()=>{v.remove();if(!$("#sheet"))document.body.classList.remove("noscroll");zoomCheck()};
+ v.querySelector(".imgx").onclick=close;
+}
+document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closest(".pageimg");if(im&&!$("#imgview"))openImg(im.getAttribute("src"),im.getAttribute("alt"))});
+
+// ================= PAUSE TIMED GAMES WHEN SHE LEAVES =================
+const TIMED=["rush","speed","conj","ella","match"];
+let hiddenAt=0;
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden){hiddenAt=Date.now();saveResume();return}
+ if(!hiddenAt)return;const gap=Date.now()-hiddenAt;hiddenAt=0;
+ if(game&&!game.over&&!game.intro&&TIMED.includes(game.type)){
+  if(game.end)game.end+=gap;if(game.start)game.start+=gap;
+  if(game.type==="rush")game.last=performance.now();
+  toast("Game paused while you were away. Carry on!");
+ }
+});
+window.addEventListener("pagehide",()=>saveResume());
+
+// ================= RESUME WHERE SHE LEFT OFF =================
+const RKEY="spanishMastery_resume",RMAX=3*3600*1000;
+let QBYID=null;
+function qById(id){if(!QBYID){QBYID={};QS.forEach(q=>QBYID[q.id]=q)}return QBYID[id]}
+function curTab(){return ALLTABS.find(x=>!$("#tab-"+x).classList.contains("hide"))||"home"}
+function saveResume(){
+ try{
+  let tab=curTab();if(tab==="own")tab="home";
+  const r={t:Date.now(),tab,y:window.scrollY||0,matView,sess:SESS};
+  if(quiz)r.quiz=Object.assign({},quiz,{items:quiz.items.map(it=>Object.assign({},it,{q:it.q.id}))});
+  if(fc)r.fc=fc;
+  if(game){
+   if(game.type==="cafe"){
+    if(game.view==="play"&&!game.finished&&!game.over)r.game={type:"cafe",view:"play",sess:game.sess,c:CAFE.indexOf(game.c),t:game.t,log:game.log,pts:game.pts,picked:game.picked,opts:game.opts};
+    else r.game={type:"cafe",view:"list",sess:game.sess};
+   }else if(game.type==="pal"&&!game.over)r.game={type:"pal",intro:!!game.intro,sess:game.sess,opt:game.opt,cur:game.cur||""};
+   else r.game={type:game.type,intro:true,sess:game.sess,opt:game.opt};
+  }
+  localStorage.setItem(RKEY,JSON.stringify(r));
+ }catch(e){}
+}
+function loadResume(){
+ try{
+  const r=JSON.parse(localStorage.getItem(RKEY)||"null");
+  if(!r||!r.t||Date.now()-r.t>RMAX)return null;
+  if(r.quiz){const items=r.quiz.items.map(it=>Object.assign({},it,{q:qById(it.q)}));if(items.some(it=>!it.q))r.quiz=null;else r.quiz.items=items}
+  if(r.fc&&!(r.fc.queue||[]).every(id=>ALLCARDS.some(c=>c.id===id)))r.fc=null;
+  if(r.game&&r.game.type==="cafe"&&r.game.view==="play"){const c=CAFE[r.game.c];if(c)r.game.c=c;else r.game={type:"cafe",view:"list",sess:r.game.sess}}
+  if(r.game&&!GAME_INFO[r.game.type]&&r.game.type!=="cafe")r.game=null;
+  return r;
+ }catch(e){return null}
+}
+function resumeOrHome(){
+ const r=loadResume();
+ if(!r||r.tab==="home"&&!r.quiz&&!r.fc&&!r.game){showTab("home");return}
+ try{
+  if(r.quiz)quiz=r.quiz;
+  if(r.fc)fc=r.fc;
+  if(r.game)game=r.game;
+  if(r.matView&&LBY[r.matView])matView=r.matView;
+  if(r.sess&&r.sess.steps)SESS=r.sess;
+  let tab=r.tab;if(!ALLTABS.includes(tab)||tab==="own")tab="home";
+  if(tab==="love"&&!SWEET())tab="home";
+  showTab(tab);
+  if(tab==="mat"&&r.y)setTimeout(()=>window.scrollTo(0,r.y),80);
+ }catch(e){quiz=null;fc=null;game=null;matView=null;SESS=null;showTab("home")}
+}
+setInterval(()=>{if(!document.hidden)saveResume()},4000);
+
+// ================= SHARED TAPS (back buttons, info tiles) =================
+function quizDone(){
+ const f=quiz&&quiz.from;quiz=null;if(SESS)SESS=null;
+ showTab(f&&ALLTABS.includes(f)&&f!=="own"&&f!=="set"?f:"quiz");window.scrollTo(0,0);
+}
+function practiceDays(){
+ const s=new Set(S.dlist||[]);(S.history||[]).forEach(h=>h.d&&s.add(h.d));
+ if(S.streak.last){const [y,m,d]=S.streak.last.split("-").map(Number);for(let i=0;i<(S.streak.count||0);i++){s.add(today(new Date(y,m-1,d-i)))}}
+ return s;
+}
+function openStreak(){
+ const days=practiceDays(),c=curStreak(),t=today(),done=days.has(t);
+ const start=new Date();start.setHours(12,0,0,0);start.setDate(start.getDate()-34-((start.getDay()+6)%7));
+ let cells="";for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=today(d),fut=k>t;
+  cells+=`<div class="cday ${days.has(k)?"on":""} ${k===t?"now":""} ${fut?"fut":""}" title="${fmtDate(k)}">${d.getDate()}</div>`;if(k>=t&&i%7===6)break}
+ openSheet("Your streak","🔥 "+c+" day"+(c===1?"":"s"),`
+  <div class="grid g3" style="margin-bottom:1rem">
+   <div class="kpi"><div class="k">Current</div><div class="v">${c}</div></div>
+   <div class="kpi"><div class="k">Best</div><div class="v">${S.streak.best||0}</div></div>
+   <div class="kpi"><div class="k">Practice days</div><div class="v">${S.pdays||days.size}</div></div>
+  </div>
+  <div class="cal">${["M","T","W","T","F","S","S"].map(x=>`<b>${x}</b>`).join("")}${cells}</div>
+  <p class="center" style="margin:1rem 0 0"><b>${done?"✓ You practised today.":c?"Practise today to keep your streak going.":"Practise today to start a new streak."}</b></p>
+  <p class="mut center" style="margin:.3rem 0 0">Any quiz, flashcards or game counts as a practice day.</p>`,true);
+}
+function openAccuracy(){
+ const T=S.totals,acc=T.accA?Math.round(T.accC/T.accA*100):0;
+ const rows=COURSE.map(l=>{let r=0,w=0;lessonQs(l.id).forEach(q=>{const s=S.qstats[q.id];if(s){r+=s.r||0;w+=s.w||0}});return{l,r,w,n:r+w}}).filter(x=>x.n);
+ const body=`<p style="margin-top:0">Accuracy counts your <b>first try</b> at each question. Retakes and mistake reviews don't change it, so it shows what you really know.</p>
+  <div class="center" style="font-size:2.2rem;font-weight:700;color:${T.accA?pctCol(acc):"var(--mut)"}">${T.accA?acc+"%":"–"}</div>
+  <p class="mut center" style="margin:0 0 1rem">${(T.accC||0).toLocaleString()} right of ${(T.accA||0).toLocaleString()} first tries</p>
+  ${rows.length?`<div class="lbl">By lesson (all answers)</div>`+rows.map(x=>{const p=Math.round(x.r/x.n*100);return `<button class="accrow" data-accl="${x.l.id}"><span>${esc(lessonTitle(x.l.id))} <span class="mut">${esc(x.l.name)}</span></span><span class="bar" style="width:90px"><span style="display:block;height:100%;width:${p}%;background:${pctCol(p)}"></span></span><b style="color:${pctCol(p)}">${p}%</b></button>`}).join(""):`<div class="empty">Answer a few questions and your lessons will show here.</div>`}`;
+ const bg=openSheet("Accuracy","How accurate you are",body);
+ bg.querySelectorAll("[data-accl]").forEach(b=>b.onclick=()=>{closeSheet();matView=b.dataset.accl;showTab("mat")});
+}
+function openBadge(id){
+ const b=BADGES.find(x=>x.id===id);if(!b)return;const got=S.badges[id];
+ openSheet("Badge",b.n,`<div class="center"><div style="font-size:3rem;line-height:1.2;${got?"":"filter:grayscale(1);opacity:.5"}">${b.e}</div>
+  <p style="margin:.6rem 0"><b>${got?"Earned on "+fmtDate(got):"Not earned yet"}</b></p><p class="mut" style="margin:0">${esc(b.d)}</p></div>`,true);
+}
+document.addEventListener("click",e=>{
+ const t=e.target.closest&&e.target.closest("[data-streak],#sk2,.streakbox,[data-acc],[data-badge],#setback,#loveback,#p-ans,#p-cards");if(!t)return;
+ if(t.matches("[data-streak],#sk2,.streakbox"))openStreak();
+ else if(t.matches("[data-acc]"))openAccuracy();
+ else if(t.matches("[data-badge]"))openBadge(t.dataset.badge);
+ else if(t.id==="setback")showTab(typeof setPrev!=="undefined"&&setPrev?setPrev:"home");
+ else if(t.id==="loveback")showTab("home");
+ else if(t.id==="p-ans"){drawList.back=()=>showTab("prog");drawList("seen")}
+ else if(t.id==="p-cards"){drawCardList.back=()=>showTab("prog");drawCardList("cards")}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches&&e.target.matches("[data-streak],[data-acc],[data-badge],#p-ans,#p-cards"))e.target.click()});
+
+// ================= PHONE BACK BUTTON =================
+// One extra history step is kept, so the phone's back button goes back inside the quiz instead of closing it.
+function visBtn(sel){const root=$("#tab-"+curTab());if(!root)return null;const b=root.querySelector(sel);return b&&b.offsetParent!==null?b:null}
+function backAction(){
+ const iv=$("#imgview");if(iv){iv.querySelector(".imgx").click();return true}
+ const m=document.querySelector(".mbg");if(m){const b=m.querySelector("#mlater")||m.querySelector("#mok")||m.querySelector("button");if(b)b.click();return true}
+ if($("#sheet")){closeSheet();return true}
+ const tab=curTab();
+ if(tab==="quiz"){
+  if(game){
+   if(game.type==="cafe"&&game.view==="play"&&!game.over){const b=visBtn("#cquit");if(b){b.click();return true}}
+   if(game.intro||game.over||game.type==="cafe"){backArcade();return true}
+   if(confirm("End this game?")){const q=visBtn("#gquit");if(q)q.click();else backArcade()}return true;
+  }
+  if(quiz){
+   if(quiz.done){quizDone();return true}
+   if(quiz.items.some(x=>x.ok!==null)&&!confirm("Leave this quiz? Your answers so far are saved."))return true;
+   const f=quiz.from;quiz=null;SESS=null;showTab(f&&f!=="quiz"&&f!=="set"&&f!=="own"?f:"quiz");return true;
+  }
+  const lb=visBtn("#lback");if(lb){lb.click();return true}
+  showTab("home");return true;
+ }
+ if(tab==="cards"){
+  const lb=visBtn("#lback")||visBtn("#back");if(lb){lb.click();return true}
+  if(fc){fc=null;SESS=null;drawCardsHome();return true}
+  showTab("home");return true;
+ }
+ if(tab==="mat"){if(matView){matView=null;drawMat();window.scrollTo(0,0);return true}showTab("home");return true}
+ if(tab==="set"){showTab(setPrev||"home");return true}
+ if(tab!=="home"){showTab("home");return true}
+ return false;
+}
+try{
+ history.replaceState({sm:"base"},"");history.pushState({sm:"app"},"");
+ window.addEventListener("popstate",()=>{
+  if(backAction())history.pushState({sm:"app"},"");
+  else history.back();
+ });
+}catch(e){}
+
 // ================= NAVIGATION =================
 const TABS=[["home","Dashboard","home"],["quiz","Quiz","quiz"],["cards","Flashcards","cards"],["mat","Material","book"],["prog","Progress","chart"]];
 const ALLTABS=["home","quiz","cards","mat","prog","set","love","own"];
@@ -4211,18 +4428,23 @@ $("#navv").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}">${ico(t[2])} ${t[1]
 $("#bnav").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}">${ico(t[2])}<span>${t[1]}</span></button>`).join("");
 $("#ico-flame").innerHTML=ico("flame");$("#ico-gear").innerHTML=ico("gear");$("#settop").innerHTML=ico("gear");
 function showTab(t,noDraw){
+ const was=typeof curTab==="function"?curTab():"home";if(t==="set"&&was!=="set")setPrev=was==="own"?"home":was;
+ if(!noDraw){drawList.back=null;drawCardList.back=null}
  if(t!=="quiz"&&game&&!game.over&&!game.intro&&["rush","speed","conj","ella","match"].includes(game.type))stopGame();
  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===t||(t==="love"&&b.dataset.tab==="home")));
  ALLTABS.forEach(x=>$("#tab-"+x).classList.toggle("hide",x!==t));
  closeSheet();
  if(!noDraw){if(t==="home")drawHome();if(t==="quiz")drawQuiz();if(t==="cards")drawCard();if(t==="mat")drawMat();if(t==="prog")drawProg();if(t==="set")drawSet();if(t==="love")drawLove();if(t==="own")drawOwn()}
  window.scrollTo(0,0);
+ if(typeof zoomCheck==="function")zoomCheck();
 }
+let setPrev="home";
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{const t=b.dataset.tab;
+ if(t==="set"&&!$("#tab-set").classList.contains("hide")){showTab(setPrev||"home");return}
  // tapping the current tab again returns to its start screen
  if(!$("#tab-"+t).classList.contains("hide")){if(t==="quiz"&&(quiz||game)){if(quiz&&!quiz.done&&quiz.items.some(x=>x.ok!==null)&&!confirm("Leave this quiz? Your answers so far are saved."))return;quiz=null;stopGame()}if(t==="cards")fc=null;if(t==="mat")matView=null}
  showTab(t)});
-applyTheme();drawStreak();drawSig();drawQuote();setupLogo();drawPrevBar();showTab("home");probePhotos();
+applyTheme();drawStreak();drawSig();drawQuote();setupLogo();drawPrevBar();resumeOrHome();probePhotos();
 setTimeout(()=>{afterProgress();vitPopup()},900);
 
 </script>
