@@ -688,6 +688,23 @@ html{touch-action:manipulation}
 .accrow{display:flex;align-items:center;gap:.6rem;width:100%;padding:.55rem .2rem;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .accrow>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .accrow .bar{height:7px;border-radius:4px;overflow:hidden;background:var(--line);display:block}
+/* Para ti taps */
+.tapwrap,.tapc,.trp[data-tr]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ckrow{display:flex;align-items:center;gap:.7rem;padding:.6rem .2rem;border-bottom:1px solid var(--line)}
+.ckrow .ck{width:1.5rem;height:1.5rem;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;color:#fff}
+.ckrow.ok .ck{background:var(--ok);border-color:var(--ok)}
+.letter.big p{font-size:1.12rem;line-height:1.7}
+.sigfoot{text-align:center;margin:1.6rem 0 .6rem}
+@media (min-width:861px){#tab-home .sigfoot{display:none}}
+/* label fit on small phones */
+.btn .btnnote{display:block;width:100%;font-size:.74rem;font-weight:500;opacity:.85;margin-top:.1rem}
+#go{flex-wrap:wrap;row-gap:0}
+@media (max-width:380px){.seg button{font-size:.8rem;padding:.55rem .25rem}}
+.cday.miss{background:transparent;border:1.5px dashed var(--red-m,#E3A3A8);color:var(--mut)}
+.callegend{display:flex;justify-content:center;gap:1rem;margin-top:.8rem;font-size:.78rem;color:var(--mut)}
+.callegend span{display:flex;align-items:center;gap:.35rem}
+.callegend .cday{width:.9rem;height:.9rem;aspect-ratio:auto;font-size:0;display:inline-block}
+.callegend .cday.now{background:transparent}
 </style>
 </head>
 <body>
@@ -2478,7 +2495,7 @@ const ico=(n,c)=>`<svg class="i ${c||""}" viewBox="0 0 24 24" aria-hidden="true"
 // ================= STORAGE =================
 const KEY="spanishMastery_v2",PKEY="ja_owner_preview";
 const DEF_PREFS={n:15,types:[],groups:[],topics:[],dir:"es",fcN:20,fcCat:"__today",src:"mix"};
-const DEF_SET={voice:"normal",accent:"es",sound:true,size:"m",latam:true};
+const DEF_SET={voice:"normal",accent:"es",sound:true,size:"m",latam:true,vol:"soft",vib:true};
 let S={qstats:{},cards:{},bookmarks:[],streak:{count:0,best:0,last:null},history:[],totals:{answered:0,correct:0,cardsReviewed:0},prefs:Object.assign({},DEF_PREFS),ms:{s:[],q:[]},secret:{bag:[],last:-1},special:"",mode:"enc",goal:20,day:{d:"",n:0},xp:null,badges:{},games:{},theme:"light",goalDays:0,goalLast:"",perfect:0};
 try{
  let raw=localStorage.getItem(KEY);
@@ -2519,7 +2536,7 @@ function markActive(){
  const t=today();if(S.streak.last===t)return;
  S.streak.count=(S.streak.last===addDays(-1))?S.streak.count+1:1;
  S.streak.best=Math.max(S.streak.best,S.streak.count);S.streak.last=t;S.pdays=(S.pdays||0)+1;if(!S.dlist)S.dlist=[];if(!S.dlist.includes(t))S.dlist.push(t);if(S.dlist.length>400)S.dlist=S.dlist.slice(-400);save();drawStreak();
- if(SWEET())pendingCelebrations.push(()=>{if(S.pdays<=CHAPTERS.reduce((a,x)=>a+x.length,0))toast("💌 A new line is waiting for you ♥")});
+ if(SWEET())pendingCelebrations.push(()=>{if(S.pdays<=CHAPTERS.reduce((a,x)=>a+x.length,0)){beep("reward");toast("💌 A new line is waiting for you ♥")}});
 }
 function drawStreak(){const c=curStreak();$("#sk1").textContent=c+" day"+(c===1?"":"s");$("#sk2").innerHTML=ico("flame")+" "+c}
 function fmtDate(s){const [y,m,d]=s.split("-");return new Date(+y,+m-1,+d).toLocaleDateString(undefined,{day:"numeric",month:"short"})}
@@ -2725,12 +2742,41 @@ function spanishOf(q){
 }
 
 // ================= SOUND =================
-let actx=null;
+let actx=null,lastSnd=0,hapEl=null;
+// Sounds only for moments that matter: right, wrong, finished, rewards. Taps and navigation stay silent.
+// Practice Mode: clean, short tones. Encouragement Mode: soft crystal chimes.
+function tone(f,t,d,vol,crystal){
+ const o=actx.createOscillator(),g=actx.createGain();o.type=crystal?"sine":"triangle";o.frequency.value=f;
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+.05);
+ if(crystal){[[2.76,.32],[5.4,.12]].forEach(([m,a])=>{const o2=actx.createOscillator(),g2=actx.createGain();o2.type="sine";o2.frequency.value=f*m;
+  g2.gain.setValueAtTime(.0001,t);g2.gain.exponentialRampToValueAtTime(vol*a,t+.005);g2.gain.exponentialRampToValueAtTime(.0001,t+d*.55);o2.connect(g2);g2.connect(actx.destination);o2.start(t);o2.stop(t+d)})}
+}
+const SND={
+ prac:{ok:[[784,.12],[1047,.16,.07]],bad:[[220,.2],[196,.22,.09]],soft:[[587,.14]],win:[[523,.12],[659,.12,.1],[784,.12,.2],[1047,.28,.3]],reward:[[880,.14],[1319,.24,.1]]},
+ enc:{ok:[[1047,.5],[1568,.6,.08]],bad:[[330,.35],[262,.45,.12]],soft:[[880,.45]],win:[[784,.6],[988,.6,.12],[1175,.6,.24],[1568,.9,.36]],reward:[[1319,.7],[1760,.8,.1],[2093,.9,.2]]}
+};
 function beep(kind){
- if(!S.set.sound)return;
- try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();
-  const seq={ok:[[660,.07],[880,.1]],bad:[[240,.16]],win:[[523,.09],[659,.09],[784,.09],[1047,.18]],tap:[[520,.04]]}[kind]||[];
-  let t=actx.currentTime;seq.forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(kind==="bad"?.12:.09,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+.02);t+=d*.9})}catch(e){}
+ if(kind!=="tap")haptic(kind);
+ if(!S.set.sound||kind==="tap")return;
+ const n=performance.now();if(n-lastSnd<60)return;lastSnd=n;
+ try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended"&&actx.resume){const r=actx.resume();if(r&&r.catch)r.catch(()=>{})}
+  const crystal=SWEET(),seq=(crystal?SND.enc:SND.prac)[kind];if(!seq)return;
+  const vol=(S.set.vol==="normal"?.13:.07)*(kind==="bad"?.9:1)*(crystal?.55:1),t0=actx.currentTime+.01;
+  seq.forEach(([f,d,at])=>tone(f,t0+(at||0),d,vol,crystal));
+ }catch(e){}
+}
+// Light vibration: Android supports it directly; on newer iPhones a hidden switch gives a soft tap where Apple allows it.
+function haptic(kind){
+ if(S.set.vib===false)return;
+ if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+ try{
+  if(navigator.vibrate){navigator.vibrate({ok:12,soft:10,bad:[28,60,28],win:[15,50,15,50,30],reward:[20,40,20]}[kind]||0);return}
+  if(!/iP(hone|ad|od)/.test(navigator.userAgent))return;
+  if(!hapEl){hapEl=document.createElement("label");hapEl.setAttribute("aria-hidden","true");hapEl.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden";
+   hapEl.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(hapEl)}
+  const times=kind==="bad"?2:1;for(let i=0;i<times;i++)setTimeout(()=>hapEl.click(),i*90);
+ }catch(e){}
 }
 
 // ================= POINTS, LEVELS, GOAL =================
@@ -2743,11 +2789,11 @@ function addActivity(units,xp){
  const before=S.day.n,lvBefore=levelOf(S.xp).i;
  S.day.n+=units;S.xp+=xp;
  if(before<S.goal&&S.day.n>=S.goal&&S.goalLast!==today()){S.goalLast=today();S.goalDays=(S.goalDays||0)+1;
-  pendingCelebrations.push(()=>SWEET()?showNote("🎯","Daily goal reached!","You reached today's goal of "+S.goal+". I am so proud of you, Jiji.","Gracias ♥",50):toast("Daily goal reached. ¡Muy bien!"));
+  pendingCelebrations.push(()=>SWEET()?showNote("🎯","Daily goal reached!","You reached today's goal of "+S.goal+". I am so proud of you, Jiji.","Gracias ♥",50):(beep("reward"),toast("Daily goal reached. ¡Muy bien!")));
   earnPiece("a")}
  if(before<S.goal*2&&S.day.n>=S.goal*2)earnPiece("c");
  const lvAfter=levelOf(S.xp);
- if(lvAfter.i>lvBefore)pendingCelebrations.push(()=>SWEET()?showNote("⭐","New level: "+lvAfter.name,"You reached level "+(lvAfter.i+1)+", "+lvAfter.name+". ¡Muy bien, Habibti!","Gracias ♥",60):toast("New level: "+lvAfter.name));
+ if(lvAfter.i>lvBefore)pendingCelebrations.push(()=>SWEET()?showNote("⭐","New level: "+lvAfter.name,"You reached level "+(lvAfter.i+1)+", "+lvAfter.name+". ¡Muy bien, Habibti!","Gracias ♥",60):(beep("reward"),toast("New level: "+lvAfter.name)));
 }
 function afterProgress(){checkBadges();checkLove();const p=pendingCelebrations;pendingCelebrations=[];p.forEach(f=>f())}
 function gameWon(){dlog().win++;earnPiece("b");save()}
@@ -2779,7 +2825,7 @@ function nextNote(){
  bg.innerHTML=`<div class="mbox" role="dialog" aria-modal="true"><div class="em">${m.em}</div>${m.title?`<h3>${esc(m.title)}</h3>`:""}<p>${esc(m.text)}</p>${m.opts.html||""}${sig}<div class="row"><button class="btn" id="mok">${esc(m.btn||(SWEET()?"Gracias ♥":"OK"))}</button>${m.opts.later?`<button class="btn plain" id="mlater">${esc(m.opts.later)}</button>`:""}</div></div>`;
  const close=ok=>{bg.remove();if(ok&&m.opts.onOk)m.opts.onOk();if(m.opts.onClose)m.opts.onClose();setTimeout(nextNote,150)};
  bg.querySelector("#mok").onclick=()=>close(true);if(m.opts.later)bg.querySelector("#mlater").onclick=()=>close(false);bg.onclick=e=>{if(e.target===bg)close(false)};
- document.body.appendChild(bg);if(m.party)confetti(m.party);
+ document.body.appendChild(bg);if(m.party){confetti(m.party);beep(m.party>=60?"win":"reward")}
 }
 let toastT=null;
 function toast(msg){let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2800)}
@@ -3005,7 +3051,7 @@ function drawQuizHome(){
  <div class="card hero">
   <h2>${ico("spark")} Smart quiz</h2>
   <p>Picked for you from your current lesson${cur?` (<b>${esc(lessonTitle(cur.id))}</b>, ${esc(cur.short)})`:""}, your mistakes and earlier lessons.</p>
-  <div class="row"><button class="btn lg" id="go">${ico("play")} Start Smart quiz (${Math.min(P.n>100?20:P.n,50)} questions)</button></div>
+  <div class="row"><button class="btn lg" id="go">${ico("play")} Start Smart quiz<span class="btnnote">${Math.min(P.n>100?20:P.n,50)} questions</span></button></div>
  </div>
  <div class="grid g3" style="margin-bottom:1rem">
   <div class="kpi tap" id="k-mis" role="button" tabindex="0"><div class="k">${ico("xc")} Mistakes</div><div class="v">${mis}</div><div class="s">${mis?"Tap to review":"All fixed"}</div></div>
@@ -3306,12 +3352,12 @@ function drawLesson(id,term){
  el.innerHTML=`<div class="ph"><h1>${esc(l.name)}</h1><p>${l.num?"Lesson "+l.num:"Bonus section"}${m.t?`<br>${done?"Mastered":m.pct+"% mastered"}`:""}${lt&&lt.best?`, best test score ${lt.best}%`:""}</p><div class="rule"></div></div>
  <div class="card lessonbar">
   ${m.t?`<div class="bar" style="width:100%"><div style="width:${done?Math.max(m.pct,80):m.pct}%;${done?"background:var(--ok)":""}"></div></div>`:""}
-  <div class="row"><button class="btn plain" id="mback">${ico("left")} All lessons</button>${qs.length?`<button class="btn" id="mprac">${ico("play")} Practise this lesson</button><button class="btn out" id="mtest">${ico("target")} Lesson test</button>`:""}</div>
+  <div class="row"><button class="btn plain" id="mback">${ico("left")} All lessons</button>${qs.length?`<button class="btn" id="mprac">${ico("play")} Practise lesson</button><button class="btn out" id="mtest">${ico("target")} Lesson test</button>`:""}</div>
   ${qs.length?`<p class="mut center" style="margin:0">Lesson test: 20 questions from this lesson. Pass with 80% to master it.</p>`:""}
  </div>
  ${term?`<div class="center" style="margin:-.3rem 0 .8rem"><span class="tag warn" id="hlinfo"></span> <button class="btn sm plain" id="hlclear">Clear highlight</button></div>`:""}
  <div class="card" id="lnotes">${notesHTML(l)}</div>
- <div class="row" style="margin-bottom:1rem"><button class="btn plain" id="mback2">${ico("left")} All lessons</button>${qs.length?`<button class="btn" id="mprac2">${ico("play")} Practise this lesson</button>`:""}</div>`;
+ <div class="row" style="margin-bottom:1rem"><button class="btn plain" id="mback2">${ico("left")} All lessons</button>${qs.length?`<button class="btn" id="mprac2">${ico("play")} Practise lesson</button>`:""}</div>`;
  const back=()=>{matView=null;drawMat();window.scrollTo(0,0)};
  $("#mback").onclick=back;$("#mback2").onclick=back;
  const prac=()=>startQuiz(pick(qs,Math.min(S.prefs.n>100?20:S.prefs.n,qs.length)),{mode:"normal",label:lessonTitle(id)+" practice",lesson:id});
@@ -3439,7 +3485,7 @@ function drawHome(){
   </div>
  </div>
  ${weak.length?`<div class="card"><h2>${ico("alert")} Focus areas</h2><div class="tiles">${weak.map(x=>`<div class="ltile" data-wl="${x.l.id}" role="button" tabindex="0"><div class="mring">${ringSVG(x.pct,58,6,pctCol(x.pct))}<b>${x.pct}%</b></div><div class="ln">${esc(lessonTitle(x.l.id))}</div><div class="ls">${esc(x.l.short)}</div></div>`).join("")}</div>
-  ${mis?`<div class="row" style="margin-top:.9rem"><button class="btn out" id="h-weak">${ico("redo")} Review my mistakes</button></div>`:""}</div>`:""}`;
+  ${mis?`<div class="row" style="margin-top:.9rem"><button class="btn out" id="h-weak">${ico("redo")} Review my mistakes</button></div>`:""}</div>`:""}${SWEET()?`<div class="sigfoot">${sigHTML()}</div>`:""}`;
  if($("#vit"))$("#vit").onclick=()=>takeVit();
  if($("#vitearly"))$("#vitearly").onclick=vitEarlier;
  if($("#h-sess"))$("#h-sess").onclick=startSession;
@@ -3494,8 +3540,8 @@ const BADGES=[
 function checkBadges(){
  const got=[];BADGES.forEach(b=>{if(!S.badges[b.id]&&b.t()){S.badges[b.id]=today();got.push(b)}});
  if(!got.length)return;save();
- if(got.length===1){const b=got[0];pendingCelebrations.push(()=>SWEET()?showNote(b.e,"New badge: "+b.n,b.d+". You earned it, Jiji!","Gracias ♥",40):toast("New badge: "+b.n))}
- else pendingCelebrations.push(()=>SWEET()?showNote("🏅",got.length+" new badges!",got.map(b=>b.n).join(", "),"Gracias ♥",50):toast(got.length+" new badges"));
+ if(got.length===1){const b=got[0];pendingCelebrations.push(()=>SWEET()?showNote(b.e,"New badge: "+b.n,b.d+". You earned it, Jiji!","Gracias ♥",40):(beep("reward"),toast("New badge: "+b.n)))}
+ else pendingCelebrations.push(()=>SWEET()?showNote("🏅",got.length+" new badges!",got.map(b=>b.n).join(", "),"Gracias ♥",50):(beep("reward"),toast(got.length+" new badges")));
 }
 
 // ================= LEVELS =================
@@ -3560,7 +3606,7 @@ function drawSet(){
  <div class="ph"><h1>Settings</h1><p>Make the quiz work the way you like.</p><div class="rule"></div></div>
  <div class="card guidecard"><h2>${ico("book")} How to use the quiz</h2><p class="mut" style="margin:0 0 .8rem">Everything in one place: daily routine, quizzes, typed answers, points, Vitamin D and backups.</p><button class="btn wide" data-guide>${ico("book")} Open the guide</button></div>
  <div class="card"><h2>${ico("heart")} Mode</h2>
-  ${seg("mode",[["enc","Encouragement Mode"],["prac","Practice Mode"]],S.mode)}
+  ${seg("mode",[["enc","Encouragement"],["prac","Practice"]],S.mode)}
   <p class="mut center" style="margin:.55rem 0 0">${SWEET()?"Sweet words, notes and surprises are on.":"Plain feedback only. Your progress stays the same in both modes."}</p>
  </div>
  <div class="card"><h2>${ico("target")} Learning</h2>
@@ -3579,11 +3625,13 @@ function drawSet(){
   ${seg("size",[["s","Small"],["m","Medium"],["l","Large"]],st.size)}
  </div>
  <div class="card"><h2>${ico("vol")} Sound &amp; voice</h2>
-  ${sw("sound",st.sound,"Sound effects","Soft sounds for right and wrong answers and wins.")}
+  ${sw("sound",st.sound,"Sound effects","Gentle sounds for right and wrong answers, finished quizzes and rewards.")}
+  ${st.sound?`<div class="lbl">Volume</div>${seg("vol",[["soft","Soft"],["normal","Normal"]],st.vol||"soft")}`:""}
+  ${sw("vib",st.vib!==false,"Vibration","A light tap for right and wrong answers, on phones that allow it.")}
   <div class="lbl" style="margin-top:.9rem">Voice speed</div>
   ${seg("voice",[["slow","Slow"],["normal","Normal"]],st.voice)}
   <div class="lbl">Voice accent</div>
-  ${seg("accent",[["es","Spain"],["any","Any Spanish voice"]],st.accent)}
+  ${seg("accent",[["es","Spain"],["any","Any accent"]],st.accent)}
   <div class="row" style="margin-top:.9rem">${canSpeak()?`<button class="btn out" id="vtest">${ico("vol")} Test the voice</button>`:`<p class="mut center">This browser has no Spanish voice.</p>`}</div>
  </div>
  ${vitCard()}
@@ -3613,7 +3661,8 @@ function drawSet(){
  el.querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>{S.set.size=b.dataset.size;save();applyTheme();keep()});
  el.querySelectorAll("[data-voice]").forEach(b=>b.onclick=()=>{S.set.voice=b.dataset.voice;save();keep()});
  el.querySelectorAll("[data-accent]").forEach(b=>b.onclick=()=>{S.set.accent=b.dataset.accent;save();pickVoice();keep()});
- el.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>{const k=b.dataset.sw;S.set[k]=!S.set[k];save();if(k==="sound"&&S.set.sound)beep("ok");keep()});
+ el.querySelectorAll("[data-vol]").forEach(b=>b.onclick=()=>{S.set.vol=b.dataset.vol;save();beep("ok");keep()});
+ el.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>{const k=b.dataset.sw;S.set[k]=!S.set[k];save();if(k==="sound"&&S.set.sound)beep("ok");if(k==="vib"&&S.set.vib)haptic("ok");keep()});
  if($("#vtest"))$("#vtest").onclick=()=>speak("Hola, ¿qué tal? Vamos a practicar español.");
  $("#bk").onclick=showBackup;$("#rs").onclick=showRestore;
  $("#reset").onclick=()=>{if(confirm("Delete all progress, streak, bookmarks and flashcard history? This cannot be undone.")){try{localStorage.removeItem(KEY);localStorage.removeItem("spanishPractice_v1")}catch(e){}location.reload()}};
@@ -4010,7 +4059,7 @@ function drawCafe(){
  <button class="btn plain wide" id="cquit" style="margin-top:1rem">${ico("left")} Scenes</button></div>`;
  el.querySelectorAll("[data-co]").forEach(b=>b.onclick=()=>{const k=+b.dataset.co,o=game.opts[k];game.picked=k;game.pts+=o[1];game.log.push({m:[o[0]],c:"me"});
   if(o[1]===0){const rep=o[3]?[o[3],""]:rnd(CAFE_REPAIR);game.log.push({m:rep,c:"npc"})}
-  beep(o[1]===2?"ok":o[1]===1?"tap":"bad");if(o[1]===2)speak(o[0]);drawCafe()});
+  beep(o[1]===2?"ok":o[1]===1?"soft":"bad");if(o[1]===2)speak(o[0]);drawCafe()});
  if($("#cnext"))$("#cnext").onclick=()=>{game.t++;cafeTurn();drawCafe()};
  $("#cquit").onclick=()=>{game.view="list";game.finished=false;drawCafe()};
  const ch=$("#chat");if(ch){const last=ch.lastElementChild;if(last&&game.log.length>1)last.scrollIntoView({block:"nearest"})}
@@ -4042,7 +4091,7 @@ function addPiece(loud){
  const got=S.album.got[p]||(S.album.got[p]=[]);const miss=[0,1,2,3,4,5,6,7,8].filter(i=>!got.includes(i));
  got.push(rnd(miss));
  if(got.length>=9){S.album.done.push(p);if(loud&&SWEET())pendingCelebrations.push(()=>showNote("🧩","A memory, complete!",caption(p),"Gracias ♥",60,{html:`<img class="bigph" src="${photoSrc(p)}" alt="Our photo" style="margin:.4rem 0 .6rem">`}))}
- else if(loud&&SWEET())pendingCelebrations.push(()=>toast("🧩 You earned a photo piece ("+got.length+" of 9)"));
+ else if(loud&&SWEET())pendingCelebrations.push(()=>{beep("reward");toast("🧩 You earned a photo piece ("+got.length+" of 9)")});
  return true;
 }
 function applyBank(){let changed=false;while((S.album.bank||0)>0&&currentPhoto()){S.album.bank--;addPiece(false);changed=true}if(changed){save();checkLove()}}
@@ -4080,7 +4129,7 @@ function paraTiCard(){
 function trophiesCard(){
  const pv=PREVIEW();
  return `<div class="card"><h2>${ico("heart")} Heart trophies <span class="sub">${TROPHIES.filter(t=>S.troph[t[0]]).length} of 12</span></h2>
- <div class="troph">${TROPHIES.map(t=>{const g=S.troph[t[0]]||pv;return `<div class="trp ${g?"got":""}"><div class="te">${t[1]}</div><b>${esc(t[2])}</b><span>${g?esc(t[4]):esc(t[3])}</span></div>`}).join("")}</div></div>`;
+ <div class="troph">${TROPHIES.map(t=>{const g=S.troph[t[0]]||pv;return `<div class="trp ${g?"got":""}" data-tr="${t[0]}" role="button" tabindex="0"><div class="te">${t[1]}</div><b>${esc(t[2])}</b><span>${g?esc(t[4]):esc(t[3])}</span></div>`}).join("")}</div></div>`;
 }
 
 // ================= PARA TI PAGE =================
@@ -4090,21 +4139,21 @@ function drawLove(){
  const c=chapterState(),pct=meterPct(),st=Math.floor(pct/10),p=currentPhoto(),pv=PREVIEW();
  const done=pv?Array.from({length:PHOTO_N},(_,i)=>i+1):S.album.done;
  el.innerHTML=`<button class="btn plain sm backtop" id="loveback">${ico("left")} Dashboard</button><div class="ph"><h1>Para ti ♥</h1><p>Little things from Arsi, unlocked by your practice.</p><div class="rule"></div></div>
- <div class="card"><h2>💞 Closer to Arsi</h2>
+ <div class="card tapc" data-meter role="button" tabindex="0"><h2>💞 Closer to Arsi</h2>
   <div class="meter"><div style="width:${pct}%"></div></div><div class="meterlab"><span>${pct}%</span><span>100%</span></div>
   <p class="center" style="margin:.7rem 0 0;font-style:italic">${st?esc(METER_MSG[st-1]):"Every day you practise and every lesson you master brings you closer ♥"}</p></div>
  <div class="card"><div class="qyhead"><div><h2 style="margin:0">💌 Quietly yours</h2><div class="qysub">Chapter ${c.cur+1} of ${CHAPTER_TOTAL}</div></div><span class="sub mut">${c.open} of 30 lines</span></div>
   ${c.done?`<div class="chaps">${CHAPTERS.slice(0,c.done).map((ch,i)=>`<button class="chip" data-chap="${i}">Chapter ${i+1} ✓</button>`).join("")}</div>`:""}
-  <div class="letter">${c.open?CHAPTERS[c.cur].slice(0,c.open).map(l=>`<p>${esc(l)}</p>`).join(""):"<p>…</p>"}${!c.complete?`<div class="lk">A new line opens on each day you practise.</div>`:c.cur+1<CHAPTER_TOTAL?`<div class="lk">Chapter ${c.cur+2} opens soon ♥</div>`:""}</div></div>
+  <div class="letter tapc" data-letter role="button" tabindex="0" aria-label="Read this chapter">${c.open?CHAPTERS[c.cur].slice(0,c.open).map(l=>`<p>${esc(l)}</p>`).join(""):"<p>…</p>"}${!c.complete?`<div class="lk">A new line opens on each day you practise.</div>`:c.cur+1<CHAPTER_TOTAL?`<div class="lk">Chapter ${c.cur+2} opens soon ♥</div>`:""}</div></div>
  <div class="card"><h2>🧩 Photo puzzle</h2>
   ${!PHOTO_DONE?`<div class="empty">Looking for photos…</div>`:!PHOTO_N||!p?`<div class="empty">More memories coming soon ♥</div>${S.album.bank?`<p class="mut center">${S.album.bank} piece${S.album.bank===1?" is":"s are"} saved for the next photo.</p>`:""}`:`
-  ${puzzleHTML(p)}<p class="center" style="margin:.3rem 0 0"><b>${(S.album.got[p]||[]).length} of 9 pieces</b></p>
+  <div class="tapwrap" data-pz role="button" tabindex="0" aria-label="How to earn pieces">${puzzleHTML(p)}</div><p class="center" style="margin:.3rem 0 0"><b>${(S.album.got[p]||[]).length} of 9 pieces</b></p>
   <p class="mut center" style="margin:.3rem 0 0">Today: ${piecesToday()} of 3 pieces. One for your daily goal, one for winning a game or passing a lesson test, one for doubling your goal.</p>`}
  </div>
  <div class="card"><h2>📸 Our Album <span class="sub">${done.length} complete</span></h2>
   ${done.length?`<div class="album">${done.map(k=>`<img src="${photoSrc(k)}" alt="Our memory ${k}" data-ph="${k}" loading="lazy">`).join("")}</div>`:`<div class="empty">Finished photos will appear here.</div>`}</div>
  ${trophiesCard()}
- <div class="card c"><h2>🌹 Palabras de amor</h2><p class="mut" style="margin-top:0">Thirty romantic Spanish words and phrases, as flashcards.</p><div class="row"><button class="btn" id="lovedeck">${ico("cards")} Practise Palabras de amor</button></div></div>`;
+ <div class="card c"><h2>🌹 Palabras de amor</h2><p class="mut" style="margin-top:0">Thirty romantic Spanish words and phrases, as flashcards.</p><div class="row"><button class="btn" id="lovedeck">${ico("cards")} Practise Palabras de amor</button></div></div><div class="sigfoot">${sigHTML()}</div>`;
  el.querySelectorAll("[data-ph]").forEach(im=>im.onclick=()=>{const k=+im.dataset.ph;openSheet("Our Album","Memory "+k,`<img class="bigph" src="${photoSrc(k)}" alt="Our memory"><p class="center" style="font-style:italic;margin-top:.8rem">${esc(caption(k))}</p><div class="sig center">— Arsi ♥</div>`,true)});
  el.querySelectorAll("[data-chap]").forEach(b=>b.onclick=()=>{const i=+b.dataset.chap;openSheet("Quietly yours","Chapter "+(i+1),`<div class="letter">${CHAPTERS[i].map(l=>`<p>${esc(l)}</p>`).join("")}</div>`,true)});
  $("#lovedeck").onclick=()=>{S.prefs.fcCat="tp:love";save();startCards("tp:love",30)};
@@ -4219,7 +4268,7 @@ const GUIDE=[
  "Tap <b>Taken ✓</b>, or <b>Took it earlier?</b> to choose the day you actually took it.",
  "Your weekly record is in Settings."]],
 ["⚙️","Settings",[
- "Mode: Encouragement Mode or Practice Mode.",
+ "Mode: Encouragement or Practice.",
  "Difficulty, daily goal, Latin American words, light or dark theme, text size, sound and voice.",
  "<b>Back up &amp; restore</b>: your progress is saved only on this phone. Make a backup every week, and always before changing phones or deleting the icon."]]
 ];
@@ -4340,18 +4389,19 @@ function practiceDays(){
  return s;
 }
 function openStreak(){
- const days=practiceDays(),c=curStreak(),t=today(),done=days.has(t);
+ const days=practiceDays(),c=curStreak(),t=today(),done=days.has(t),first=[...days].sort()[0]||t;
  const start=new Date();start.setHours(12,0,0,0);start.setDate(start.getDate()-34-((start.getDay()+6)%7));
  let cells="";for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=today(d),fut=k>t;
-  cells+=`<div class="cday ${days.has(k)?"on":""} ${k===t?"now":""} ${fut?"fut":""}" title="${fmtDate(k)}">${d.getDate()}</div>`;if(k>=t&&i%7===6)break}
+  const miss=!fut&&k<t&&k>=first&&!days.has(k);cells+=`<div class="cday ${days.has(k)?"on":""} ${miss?"miss":""} ${k===t?"now":""} ${fut?"fut":""}" title="${fmtDate(k)}${miss?", missed":""}">${d.getDate()}</div>`;if(k>=t&&i%7===6)break}
  openSheet("Your streak","🔥 "+c+" day"+(c===1?"":"s"),`
   <div class="grid g3" style="margin-bottom:1rem">
    <div class="kpi"><div class="k">Current</div><div class="v">${c}</div></div>
    <div class="kpi"><div class="k">Best</div><div class="v">${S.streak.best||0}</div></div>
-   <div class="kpi"><div class="k">Practice days</div><div class="v">${S.pdays||days.size}</div></div>
+   <div class="kpi"><div class="k">Practice days</div><div class="v">${Math.max(S.pdays||0,days.size)}</div></div>
   </div>
   <div class="cal">${["M","T","W","T","F","S","S"].map(x=>`<b>${x}</b>`).join("")}${cells}</div>
-  <p class="center" style="margin:1rem 0 0"><b>${done?"✓ You practised today.":c?"Practise today to keep your streak going.":"Practise today to start a new streak."}</b></p>
+  <div class="callegend"><span><i class="cday on"></i>Practised</span><span><i class="cday miss"></i>Missed</span><span><i class="cday now"></i>Today</span></div>
+  <p class="center" style="margin:.8rem 0 0"><b>${done?"✓ You practised today.":c?"Practise today to keep your streak going.":"Practise today to start a new streak."}</b></p>
   <p class="mut center" style="margin:.3rem 0 0">Any quiz, flashcards or game counts as a practice day.</p>`,true);
 }
 function openAccuracy(){
@@ -4420,6 +4470,43 @@ try{
   else history.back();
  });
 }catch(e){}
+
+// ================= PARA TI TAPS =================
+function openPieces(){
+ const d=albumDay(),p=currentPhoto(),got=p?(S.album.got[p]||[]).length:0;
+ const row=(ok,t)=>`<div class="ckrow ${ok?"ok":""}"><span class="ck">${ok?"✓":""}</span><span>${t}</span></div>`;
+ const bg=openSheet("Photo puzzle","Today's pieces",`
+  <p class="center mut" style="margin-top:0">${p?got+" of 9 pieces of this photo":"All photos are complete"}</p>
+  ${row(d.a,"Reach your daily goal")}${row(d.b,"Win a game or pass a lesson test")}${row(d.c,"Double your daily goal")}
+  <p class="center" style="margin:1rem 0 .2rem"><b>${piecesToday()} of 3 pieces today</b></p>
+  <p class="center mut" style="margin:0 0 1rem">When all 9 pieces are in, the photo opens with a little note and moves to Our Album.</p>
+  <button class="btn wide" id="pzgo">${ico("play")} Start today's session</button>`,true);
+ bg.querySelector("#pzgo").onclick=()=>{closeSheet();showTab("home");startSession()};
+}
+function openLetter(){
+ const c=chapterState();if(!c.open){toast("Your first line opens on your next practice day ♥");return}
+ openSheet("Quietly yours","Chapter "+(c.cur+1)+" of "+CHAPTER_TOTAL,`<div class="letter big">${CHAPTERS[c.cur].slice(0,c.open).map(l=>`<p>${esc(l)}</p>`).join("")}</div>
+  <p class="center mut" style="margin:1rem 0 0">${c.complete?(c.cur+1<CHAPTER_TOTAL?"This chapter is complete. The next one opens soon ♥":"Every chapter is open ♥"):c.open+" of 30 lines. Your next line opens on your next practice day."}</p>`);
+}
+function openMeter(){
+ const pd=S.pdays||0,m=masteredCount(),pts=pd+2*m,pct=meterPct(),st=Math.floor(pct/10);
+ const need=st>=10?0:Math.max(0,Math.ceil((st+1)*15)-pts);
+ openSheet("Closer to Arsi",pct+"%",`<div class="meter"><div style="width:${pct}%"></div></div>
+  <div class="grid g2" style="margin:1rem 0"><div class="kpi"><div class="k">Practice days</div><div class="v">${pd}</div><div class="s">+1 each</div></div><div class="kpi"><div class="k">Lessons mastered</div><div class="v">${m}</div><div class="s">+2 each</div></div></div>
+  <p class="center" style="margin:0"><b>${st>=10?"You made it all the way ♥":"About "+need+" more to reach "+(st+1)*10+"%"}</b></p>
+  <p class="center mut" style="margin:.3rem 0 0">A new message from Arsi opens at every 10%.</p>`,true);
+}
+function openTrophy(id){
+ const t=TROPHIES.find(x=>x[0]===id);if(!t)return;const g=S.troph[id]||PREVIEW();
+ openSheet("Heart trophy",t[2],`<div class="center"><div style="font-size:3rem;line-height:1.2;${g?"":"filter:grayscale(1);opacity:.5"}">${t[1]}</div>
+  <p style="margin:.6rem 0"><b>${g?(typeof S.troph[id]==="string"&&/^\d{4}-/.test(S.troph[id])?"Earned on "+fmtDate(S.troph[id]):"Earned ♥"):"Not earned yet"}</b></p>
+  <p class="mut" style="margin:0">${esc(g?t[4]:t[3])}</p></div>`,true);
+}
+document.addEventListener("click",e=>{
+ const t=e.target.closest&&e.target.closest("[data-pz],[data-letter],[data-meter],[data-tr]");if(!t||!SWEET())return;
+ if(t.matches("[data-pz]"))openPieces();else if(t.matches("[data-letter]"))openLetter();else if(t.matches("[data-meter]"))openMeter();else openTrophy(t.dataset.tr);
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches&&e.target.matches("[data-pz],[data-letter],[data-meter],[data-tr]"))e.target.click()});
 
 // ================= NAVIGATION =================
 const TABS=[["home","Dashboard","home"],["quiz","Quiz","quiz"],["cards","Flashcards","cards"],["mat","Material","book"],["prog","Progress","chart"]];
