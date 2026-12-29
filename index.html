@@ -2744,11 +2744,34 @@ const canSpeak=()=>"speechSynthesis" in window&&typeof SpeechSynthesisUtterance!
 let esVoice=null;
 function pickVoice(){if(!canSpeak())return;const v=speechSynthesis.getVoices();esVoice=(S.set.accent==="es"?v.find(x=>/^es[-_]ES/i.test(x.lang)):null)||v.find(x=>/^es[-_]ES/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null;if(S.set.accent==="any")esVoice=v.find(x=>/^es/i.test(x.lang)&&x.localService)||esVoice}
 if(canSpeak()){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
-function speak(text,slow){
- if(!canSpeak()||!text)return;
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/[—–]/g,", ").replace(/\s*\/\s*/g,", "));u.lang=esVoice?esVoice.lang:"es-ES";if(esVoice)u.voice=esVoice;u.rate=slow?0.6:(S.set.voice==="slow"?0.72:0.92);speechSynthesis.speak(u)}catch(e){}
+// iPhone on silent: the voice plays only when a listen button is pressed (playback mode).
+// Voices that start by themselves and all sound effects stay in ambient mode, which silent mode mutes.
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||"")&&navigator.maxTouchPoints>1);
+let sayOn=false,sayId=0,sayTimer=null,hushEl=null,sayUtt=null,sndOut=null;
+function audioMode(t){try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch(e){}}
+function hushClip(){
+ // a very short silent clip, played inside the tap, so iPhone treats the voice as media
+ if(!hushEl){const n=400,b=new Uint8Array(44+n*2),d=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};
+  w(0,"RIFF");d.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,16000,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,"data");d.setUint32(40,n*2,true);
+  hushEl=new Audio("data:audio/wav;base64,"+btoa(String.fromCharCode(...b)));hushEl.setAttribute("playsinline","")}
+ const p=hushEl.play();if(p&&p.catch)p.catch(()=>{});
 }
-function bindSay(el){el.querySelectorAll("[data-say]").forEach(b=>b.onclick=e=>{e.stopPropagation();speak(b.dataset.say,b.dataset.slow==="1")})}
+function voiceStart(ms){
+ sayOn=true;if(sndOut)sndOut.gain.value=0;audioMode("playback");
+ try{hushClip()}catch(e){}
+ const id=sayId;clearTimeout(sayTimer);sayTimer=setTimeout(()=>voiceEnd(id),ms);
+}
+function voiceEnd(id){if(id!==sayId)return;clearTimeout(sayTimer);if(!sayOn)return;sayOn=false;try{if(hushEl)hushEl.pause()}catch(e){}audioMode("ambient")}
+function voiceStop(){if(!sayOn)return;try{speechSynthesis.cancel()}catch(e){}voiceEnd(sayId)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)voiceStop()});
+window.addEventListener("pagehide",voiceStop);
+function speak(text,slow,pressed){
+ if(!canSpeak()||!text)return;
+ const id=++sayId;
+ if(IOS){if(pressed)voiceStart(8000+String(text).length*250);else{sayOn=false;clearTimeout(sayTimer);audioMode("ambient")}}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/[—–]/g,", ").replace(/\s*\/\s*/g,", "));u.lang=esVoice?esVoice.lang:"es-ES";if(esVoice)u.voice=esVoice;u.rate=slow?0.6:(S.set.voice==="slow"?0.72:0.92);if(IOS&&pressed){sayUtt=u;u.onend=u.onerror=()=>voiceEnd(id)}speechSynthesis.speak(u)}catch(e){voiceEnd(id)}
+}
+function bindSay(el){el.querySelectorAll("[data-say]").forEach(b=>b.onclick=e=>{e.stopPropagation();speak(b.dataset.say,b.dataset.slow==="1",true)})}
 const SP_HINT=/[áéíóúñ¿¡]|\b(el|la|los|las|un|una|es|está|están|estoy|soy|son|de|que|quiero|quieres|puedo|puedes|tengo|tienes|voy|vas|fui|fuiste|me|te|le|les|lo|nos|mi|mis|tu|tus|su|sus|hay|y|no|sí|con|para|por)\b/i;
 const EN_HINT=/\b(the|is|are|you|i|he|she|they|we|it|my|your|to|of|and|do|does|did|not|a|an|in|on|for|with|this|that|have|has)\b/i;
 function looksSpanish(s){return SP_HINT.test(s)&&!EN_HINT.test(s)}
@@ -2767,9 +2790,9 @@ let actx=null,lastSnd=0,hapEl=null;
 function tone(f,t,d,vol,crystal){
  const o=actx.createOscillator(),g=actx.createGain();o.type=crystal?"sine":"triangle";o.frequency.value=f;
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);
- o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+.05);
+ o.connect(g);g.connect(sndOut);o.start(t);o.stop(t+d+.05);
  if(crystal){[[2.76,.32],[5.4,.12]].forEach(([m,a])=>{const o2=actx.createOscillator(),g2=actx.createGain();o2.type="sine";o2.frequency.value=f*m;
-  g2.gain.setValueAtTime(.0001,t);g2.gain.exponentialRampToValueAtTime(vol*a,t+.005);g2.gain.exponentialRampToValueAtTime(.0001,t+d*.55);o2.connect(g2);g2.connect(actx.destination);o2.start(t);o2.stop(t+d)})}
+  g2.gain.setValueAtTime(.0001,t);g2.gain.exponentialRampToValueAtTime(vol*a,t+.005);g2.gain.exponentialRampToValueAtTime(.0001,t+d*.55);o2.connect(g2);g2.connect(sndOut);o2.start(t);o2.stop(t+d)})}
 }
 const SND={
  prac:{ok:[[784,.12],[1047,.16,.07]],bad:[[220,.2],[196,.22,.09]],soft:[[587,.14]],win:[[523,.12],[659,.12,.1],[784,.12,.2],[1047,.28,.3]],reward:[[880,.14],[1319,.24,.1]]},
@@ -2777,9 +2800,10 @@ const SND={
 };
 function beep(kind){
  if(kind!=="tap")haptic(kind);
- if(!S.set.sound||kind==="tap")return;
+ if(!S.set.sound||kind==="tap"||sayOn)return;
  const n=performance.now();if(n-lastSnd<60)return;lastSnd=n;
  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended"&&actx.resume){const r=actx.resume();if(r&&r.catch)r.catch(()=>{})}
+  if(!sndOut){sndOut=actx.createGain();sndOut.connect(actx.destination)}sndOut.gain.value=1;
   const crystal=SWEET(),seq=(crystal?SND.enc:SND.prac)[kind];if(!seq)return;
   const vol=(S.set.vol==="normal"?.13:.07)*(kind==="bad"?.9:1)*(crystal?.55:1),t0=actx.currentTime+.01;
   seq.forEach(([f,d,at])=>tone(f,t0+(at||0),d,vol,crystal));
@@ -3704,7 +3728,7 @@ function drawSet(){
  el.querySelectorAll("[data-accent]").forEach(b=>b.onclick=()=>{S.set.accent=b.dataset.accent;save();pickVoice();keep()});
  el.querySelectorAll("[data-vol]").forEach(b=>b.onclick=()=>{S.set.vol=b.dataset.vol;save();beep("ok");keep()});
  el.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>{const k=b.dataset.sw;S.set[k]=!S.set[k];save();if(k==="sound"&&S.set.sound)beep("ok");if(k==="vib"&&S.set.vib)haptic("ok");keep()});
- if($("#vtest"))$("#vtest").onclick=()=>speak("Hola, ¿qué tal? Vamos a practicar español.");
+ if($("#vtest"))$("#vtest").onclick=()=>speak("Hola, ¿qué tal? Vamos a practicar español.",false,true);
  $("#bk").onclick=showBackup;$("#rs").onclick=showRestore;
  $("#reset").onclick=()=>{if(confirm("Delete all progress, streak, bookmarks and flashcard history? This cannot be undone.")){try{localStorage.removeItem(KEY);localStorage.removeItem("spanishPractice_v1")}catch(e){}location.reload()}};
 }
@@ -3974,7 +3998,7 @@ function drawListen(){
  <input class="ans" id="lin" placeholder="Type what you hear…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${game.res?"disabled":""} value="${esc(game.typed||"")}">
  ${game.res?`<div class="fb ${game.res.ok?(game.res.kind==="exact"?"ok":"warn"):"bad"}"><div class="t">${game.res.ok?ico("okc")+" Correct":ico("xc")+" Not quite"}</div><div>${esc(r.es)}</div><div class="mut">${esc(r.en)}</div></div>
  <div class="row" style="margin-top:1rem"><button class="btn" id="lnext">${game.i<9?"Next":"Finish"} ${ico("right")}</button></div>`:`<div class="row" style="margin-top:.8rem"><button class="btn plain" id="lskip">Show answer</button><button class="btn ok" id="lchk">${ico("check")} Check</button></div>`}${quitBtn()}</div>`;
- $("#lplay").onclick=()=>speak(r.es);$("#lslow").onclick=()=>speak(r.es,true);
+ $("#lplay").onclick=()=>speak(r.es,false,true);$("#lslow").onclick=()=>speak(r.es,true,true);
  const inp=$("#lin");
  const chk=give=>{const v=inp.value.trim();if(!v&&!give)return;game.typed=v;const j=give?{ok:false}:judge(v,r.ans);game.res=j;if(j.ok){game.score++;S.games.listenRight=(S.games.listenRight||0)+1;addActivity(1,6)}else game.wrongs.push([v||"(no answer)",r.es]);beep(j.ok?"ok":"bad");save();markActive();drawListen()};
  if($("#lchk")){inp.focus();$("#lchk").onclick=()=>chk();$("#lskip").onclick=()=>chk(true);inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();chk()}}}
