@@ -632,7 +632,7 @@ details.lb>summary{cursor:pointer;font-weight:600;font-size:.9rem;margin:1rem 0 
 .etile .ep{font-weight:800;color:var(--red);font-size:1.05rem}
 .etile .el{font-weight:600;font-size:.8rem;color:var(--ink)}
 .etile .es{font-size:.7rem;color:var(--mut);line-height:1.25}
-/* vitamin record */
+/* record rows */
 .vitlist{border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .vitrow{display:flex;justify-content:space-between;gap:.6rem;padding:.55rem .8rem;font-size:.86rem}
 .vitrow+.vitrow{border-top:1px solid var(--line)}
@@ -641,6 +641,39 @@ details.lb>summary{cursor:pointer;font-weight:600;font-size:.9rem;margin:1rem 0 
 .vitrow.missed b{color:var(--mut);font-weight:500}
 .vitrow.open b{color:var(--red)}
 /* signature */
+/* vitamin D: icon, card, calendar */
+.pillic{display:inline-flex;align-items:center;justify-content:center;width:2.6rem;height:2.6rem;border-radius:50%;background:var(--red-l);color:var(--red);flex:none}
+.pillic svg.i{width:1.45rem;height:1.45rem;stroke-width:1.6;vertical-align:0}
+.mbox .em .pillic{width:3.6rem;height:3.6rem}.mbox .em .pillic svg.i{width:2rem;height:2rem}
+.vitcard{display:flex;align-items:center;gap:.85rem;flex-wrap:wrap}
+.vitcard .vt{flex:1;min-width:0}.vitcard h2{margin:0}.vitcard p{margin:.1rem 0 0;color:var(--mut);font-size:.86rem}
+.vitcard .btn{flex:none}
+@media (max-width:560px){.vitcard .btn{width:100%}}
+.vchd{display:flex;align-items:center;justify-content:space-between;max-width:340px;margin:0 auto .8rem}
+.vchd .iconbtn:disabled{opacity:.3;cursor:default}
+button.cday{border:0;padding:0;font-family:inherit;cursor:pointer;min-width:0;width:100%}
+button.cday.miss{border:1.5px dashed var(--red-m)}
+button.cday:disabled{cursor:default}
+.cday.on.now{outline-offset:2px}
+.cday.pick{box-shadow:0 0 0 3px var(--red-m)}
+.cday.blank{background:none}
+.vcfoot{min-height:6rem;display:flex;flex-direction:column;justify-content:center;text-align:center;margin-top:.7rem}
+.vcfoot p{margin:.1rem 0}.vcfoot .row{display:flex;flex-direction:row;flex-wrap:nowrap;gap:.6rem;margin-top:.6rem}
+.vcfoot .row .btn{flex:1 1 0;width:auto;min-width:0;white-space:nowrap;padding-left:.5rem;padding-right:.5rem}
+#vcal .callegend{gap:.8rem;white-space:nowrap}
+@media (max-height:620px){#vcal .cal{max-width:250px;gap:.2rem}.vchd{margin-bottom:.4rem}#vcal .callegend{margin-top:.5rem}.vcfoot{margin-top:.3rem}.vcfoot p{font-size:.9rem}}
+/* note from the signature heart */
+.lovebg{position:fixed;inset:0;z-index:88;display:flex;align-items:center;justify-content:center;padding:1.4rem;overflow:hidden;background:rgba(255,238,242,.74);animation:fin .25s ease-out;cursor:pointer;transition:opacity .35s}
+html[data-theme=dark] .lovebg{background:rgba(24,10,14,.8)}
+.lovebg.bye{opacity:0}
+.lovecard{position:relative;z-index:2;background:var(--card);color:var(--ink);width:100%;max-width:330px;border-radius:22px;padding:1.7rem 1.5rem 1.4rem;text-align:center;border:1px solid #F8D3DB;box-shadow:0 18px 50px rgba(181,18,27,.16);animation:pop .35s ease-out}
+html[data-theme=dark] .lovecard{border-color:#5A2329}
+.lovecard .lh{font-size:1.7rem;line-height:1;color:#EE7F96}
+.lovecard .ll{width:3.2rem;height:2px;border-radius:2px;margin:.8rem auto;background:var(--red)}
+.lovecard p{margin:0 0 .9rem;font-size:1.12rem;line-height:1.55}
+.lovecard .sig{font-size:1.3rem}
+.fheart{position:absolute;bottom:-2.5rem;z-index:1;line-height:1;pointer-events:none;opacity:0;animation:frise var(--t) linear forwards}
+@keyframes frise{0%{transform:translate(0,0) scale(.7);opacity:0}10%{opacity:.95}75%{opacity:.85}100%{transform:translate(var(--dx),-112vh) scale(1.1);opacity:0}}
 .sigtap{cursor:pointer;display:inline-block;-webkit-tap-highlight-color:transparent}
 .sigw{display:inline-block;white-space:nowrap;overflow:hidden;vertical-align:bottom;max-width:0;animation:sigwrite 2.2s .4s ease-out forwards}
 .sigh{display:inline-block;animation:sigbeat 1.6s 2.6s ease-in-out infinite}
@@ -2210,16 +2243,16 @@ const SECRETS=[
 "Last one for now… te quiero, mi amor ♥ — Arsi"];
 
 const VITD=[
-"Habibti, it is Sunday! Time for your Vitamin D 💊 Take care of yourself for me ♥",
-"Sunday reminder, ya Amar: your Vitamin D is waiting 💊☀️",
-"Albi, before anything else today, your Vitamin D 💊 I want you strong and healthy.",
-"It is Sunday, Boobooo! Vitamin D first, Spanish after 😉💊",
+"Habibti, it is Sunday! Time for your Vitamin D. Take care of yourself for me ♥",
+"Sunday reminder, ya Amar: your Vitamin D is waiting ☀️",
+"Albi, before anything else today, your Vitamin D. I want you strong and healthy.",
+"It is Sunday, Boobooo! Vitamin D first, Spanish after 😉",
 "Take your Vitamin D, ya 3omriii. Your health matters most to me ♥"];
 const VITD_PLAIN="Sunday reminder: Vitamin D.";
 const VITD_LATE=[
-"Habibti, your Vitamin D from Sunday is still waiting 💊 Take it when you can ♥",
-"Albi, don't forget your Vitamin D from Sunday 💊",
-"Ya Amar, your Sunday Vitamin D is still on the list 💊 I want you healthy ♥"];
+"Habibti, your Vitamin D from Sunday is still waiting. Take it when you can ♥",
+"Albi, don't forget your Vitamin D from Sunday.",
+"Ya Amar, your Sunday Vitamin D is still on the list. I want you healthy ♥"];
 
 const METER_MSG=[
 "A tiny step closer, Jiji. I can feel it ♥",
@@ -2471,6 +2504,8 @@ const TOPICS=[
 
 // ================= ICONS =================
 const IC={
+ pill:'<g transform="rotate(45 12 12)"><path d="M7.4 12h9.2v5a4.6 4.6 0 0 1-9.2 0z" fill="currentColor" stroke="none"/><rect x="7.4" y="2.4" width="9.2" height="19.2" rx="4.6"/><path d="M10.3 6.6v2.2"/></g>',
+ cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
  quiz:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
  cards:'<rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>',
@@ -2510,6 +2545,7 @@ const IC={
  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
 };
 const ico=(n,c)=>`<svg class="i ${c||""}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const PILL=`<span class="pillic">${ico("pill")}</span>`;
 
 // ================= STORAGE =================
 const KEY="spanishMastery_v2",PKEY="ja_owner_preview";
@@ -2796,7 +2832,7 @@ function tone(f,t,d,vol,crystal){
 }
 const SND={
  prac:{ok:[[784,.12],[1047,.16,.07]],bad:[[220,.2],[196,.22,.09]],soft:[[587,.14]],win:[[523,.12],[659,.12,.1],[784,.12,.2],[1047,.28,.3]],reward:[[880,.14],[1319,.24,.1]]},
- enc:{ok:[[1047,.5],[1568,.6,.08]],bad:[[330,.35],[262,.45,.12]],soft:[[880,.45]],win:[[784,.6],[988,.6,.12],[1175,.6,.24],[1568,.9,.36]],reward:[[1319,.7],[1760,.8,.1],[2093,.9,.2]]}
+ enc:{ok:[[1047,.5],[1568,.6,.08]],bad:[[330,.35],[262,.45,.12]],soft:[[880,.45]],love:[[1319,1.3]],win:[[784,.6],[988,.6,.12],[1175,.6,.24],[1568,.9,.36]],reward:[[1319,.7],[1760,.8,.1],[2093,.9,.2]]}
 };
 function beep(kind){
  if(kind!=="tap")haptic(kind);
@@ -2814,7 +2850,7 @@ function haptic(kind){
  if(S.set.vib===false)return;
  if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
  try{
-  if(navigator.vibrate){navigator.vibrate({ok:12,soft:10,bad:[28,60,28],win:[15,50,15,50,30],reward:[20,40,20]}[kind]||0);return}
+  if(navigator.vibrate){navigator.vibrate({ok:12,soft:10,bad:[28,60,28],win:[15,50,15,50,30],reward:[20,40,20],love:12}[kind]||0);return}
   if(!/iP(hone|ad|od)/.test(navigator.userAgent))return;
   if(!hapEl){hapEl=document.createElement("label");hapEl.setAttribute("aria-hidden","true");hapEl.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden";
    hapEl.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(hapEl)}
@@ -3434,7 +3470,18 @@ function drawLesson(id,term){
 
 // ================= QUOTE & SIGNATURE =================
 function sigHTML(){return SWEET()?`<div class="sig sigtap" role="button" tabindex="0" aria-label="A note from Arsi"><small>Designed, built and gifted by</small><span class="sigw">Arsi <span class="sigh">♥</span></span><span class="sig-line"></span></div>`:`<div class="copy">${COPY}</div>`}
-document.addEventListener("click",e=>{const t=e.target.closest(".sigtap");if(!t||!SWEET())return;heartPop(t,9);toast(rnd(SIG_LINES))});
+document.addEventListener("click",e=>{const t=e.target.closest(".sigtap");if(!t||!SWEET())return;loveNote(rnd(SIG_LINES))});
+function loveNote(text){
+ if($("#lovenote"))return;
+ const bg=document.createElement("div");bg.id="lovenote";bg.className="lovebg";let hearts="";
+ if(!calm()){const cols=["#B5121B","#E2434B","#F08CA0","#F7A8B8","#FBC4D0","#EE7F96"];
+  for(let i=0;i<42;i++)hearts+=`<span class="fheart" style="left:${(i*2.36+Math.random()*2).toFixed(1)}%;color:${rnd(cols)};font-size:${(.9+Math.random()*1.5).toFixed(2)}rem;--dx:${Math.round(Math.random()*90-45)}px;--t:${(2+Math.random()*.7).toFixed(2)}s;animation-delay:${(Math.random()*.9).toFixed(2)}s">♥</span>`}
+ bg.innerHTML=hearts+`<div class="lovecard" role="status"><div class="lh">♥</div><div class="ll"></div><p>${esc(text)}</p><div class="sig">Arsi ♥</div></div>`;
+ document.body.appendChild(bg);beep("love");
+ let gone=false;const close=()=>{if(gone)return;gone=true;clearTimeout(tm);bg.classList.add("bye");setTimeout(()=>bg.remove(),350)},tm=setTimeout(close,5000);
+ bg.onclick=e=>{e.stopPropagation();close()};bg._close=close;
+}
+document.addEventListener("keydown",e=>{const n=$("#lovenote");if(n&&e.key==="Escape")n._close()});
 function drawSig(){const el=$("#sideSig");if(el)el.innerHTML=sigHTML()}
 function quoteOfDay(){
  const n=dayNum(),cycle=Math.floor(n/QUOTES.length),pos=n%QUOTES.length,r=seeded(cycle*7919+13);
@@ -3496,7 +3543,7 @@ function vitEarlier(){
 function vitPopup(){
  if(!vitPending()||S.vit.pop===today())return;
  S.vit.pop=today();save();
- showNote("💊",daysLate()?"Vitamin D reminder":"Sunday reminder",vitMsg(),"Taken ✓",0,{nosig:!SWEET(),later:"Later",onOk:()=>takeVit()});
+ showNote(PILL,daysLate()?"Vitamin D reminder":"Sunday reminder",vitMsg(),"Taken ✓",0,{nosig:!SWEET(),later:"Later",onOk:()=>takeVit()});
 }
 function vitHistory(){ // newest first: [sundayKey, takenDate|null, status]
  vitInit();const out=[];const cur=sundayOf();let d=new Date(S.vit.start+"T12:00:00");
@@ -3526,7 +3573,7 @@ function drawHome(){
  const doneCount=steps.filter(x=>x.done).length;
  el.innerHTML=`
  <div class="ph"><h1>${greet()}</h1><p>${new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</p><div class="rule"></div></div>
- ${vp?`<div class="notice"><div class="em">💊</div><div class="nt"><b>${daysLate()?(SWEET()?"Vitamin D reminder ♥":"Vitamin D reminder"):(SWEET()?"Sunday reminder ♥":"Sunday reminder")}</b>${esc(vitMsg())}<button class="linkbtn" id="vitearly">Took it earlier?</button></div><button class="btn sm" id="vit">Taken ✓</button></div>`:""}
+ ${vp?`<div class="notice">${PILL}<div class="nt"><b>${daysLate()?(SWEET()?"Vitamin D reminder ♥":"Vitamin D reminder"):(SWEET()?"Sunday reminder ♥":"Sunday reminder")}</b>${esc(vitMsg())}<button class="linkbtn" id="vitearly">Took it earlier?</button></div><button class="btn sm" id="vit">Taken ✓</button></div>`:""}
  ${sp?`<div class="card special"><div class="em">${sp[0]}</div><h2>${esc(sp[1])}</h2><p>${esc(sp[2])}</p><div class="sig">— Arsi ♥</div></div>`:""}
  <div class="card hero">
   <div class="goalring" title="Daily goal">${`<svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="${R}" stroke="rgba(255,255,255,.22)" stroke-width="7" fill="none"/><circle cx="48" cy="48" r="${R}" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-gp)}" transform="rotate(-90 48 48)"/></svg>`}<div class="gc"><b>${Math.min(dn,S.goal)}/${S.goal}</b><span>${dn>=S.goal?"Goal met":"Daily goal"}</span></div></div>
@@ -3732,14 +3779,36 @@ function drawSet(){
  $("#bk").onclick=showBackup;$("#rs").onclick=showRestore;
  $("#reset").onclick=()=>{if(confirm("Delete all progress, streak, bookmarks and flashcard history? This cannot be undone.")){try{localStorage.removeItem(KEY);localStorage.removeItem("spanishPractice_v1")}catch(e){}location.reload()}};
 }
+const vitDay=k=>new Date(k+"T12:00:00"),vitFmt=(k,o)=>vitDay(k).toLocaleDateString("en-GB",o||{weekday:"long",day:"numeric",month:"long"}).replace(",","");
+function vitSummary(){const l=vitHistory().filter(x=>x[2]!=="open").slice(0,10),ok=l.filter(x=>x[1]).length;return l.length?`${ok} of the last ${l.length} week${l.length===1?"":"s"}`:""}
 function vitCard(){
- const h=vitHistory(),closed=h.filter(x=>x[2]!=="open"),last=closed.slice(0,10),ok=last.filter(x=>x[1]).length;
- const lab={ontime:"✓ Taken on Sunday",late:"✓ Taken",missed:"Not marked",open:"Due now"};
- return `<div class="card"><h2>💊 Vitamin D record</h2>
- ${last.length?`<p class="center" style="margin:0 0 .6rem"><b>${ok} of the last ${last.length} week${last.length===1?"":"s"} ✓</b></p>`:`<p class="mut center" style="margin:0 0 .6rem">Your weekly record starts here.</p>`}
- <div class="vitlist">${h.slice(0,12).map(x=>{const d=new Date(x[0]+"T12:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short"});let s=lab[x[2]];if(x[2]==="late"){const t=new Date(x[1]+"T12:00:00");s+=" "+t.toLocaleDateString(undefined,{weekday:"long"})+" ("+Math.round((t-new Date(x[0]+"T12:00:00"))/864e5)+" day"+(Math.round((t-new Date(x[0]+"T12:00:00"))/864e5)===1?"":"s")+" late)"}return `<div class="vitrow ${x[2]}"><span>Week of ${d}</span><b>${esc(s)}</b></div>`}).join("")}</div>
- <p class="mut center" style="margin:.7rem 0 0">The reminder starts on Sunday and stays until Wednesday, or until you mark it.</p></div>`;
+ vitInit();const last=Object.values(S.vit.log).filter(Boolean).sort().pop();
+ return `<div class="card vitcard" id="vitcard">${PILL}<div class="vt"><h2>Vitamin D</h2><p>${last?`Last taken: ${vitFmt(last)}`:"No days marked yet"}</p></div><button class="btn out" data-vitcal>${ico("cal")} View calendar</button></div>`;
 }
+let vcMonth="",vcPick="";
+function openVit(){vcMonth=today().slice(0,7);vcPick="";openSheet("Your record","Vitamin D",'<div id="vcal"></div>',true);drawVit()}
+function drawVit(){
+ const el=$("#vcal");if(!el)return;vitInit();
+ const t=today(),start=S.vit.start,taken=new Set(Object.values(S.vit.log)),[y,m]=vcMonth.split("-").map(Number);
+ const missed=new Set(vitHistory().filter(x=>x[2]==="missed").map(x=>x[0]));
+ const lead=(new Date(y,m-1,1).getDay()+6)%7,len=new Date(y,m,0).getDate();let cells="";
+ const total=Math.ceil((lead+len)/7)*7;
+ for(let i=0;i<total;i++){const n=i-lead+1;if(n<1||n>len){cells+='<span class="cday blank"></span>';continue}
+  const k=vcMonth+"-"+String(n).padStart(2,"0"),on=taken.has(k),miss=missed.has(k),off=k>t||k<start;
+  cells+=`<button class="cday ${on?"on":""} ${miss?"miss":""} ${k===t?"now":""} ${off?"fut":""} ${k===vcPick?"pick":""}" ${off?"disabled":`data-vk="${k}"`} aria-label="${vitFmt(k)}${on?", taken":miss?", not marked":""}">${n}</button>`}
+ const p=vcPick,wk=p&&today(sundayOf(vitDay(p))),old=p&&S.vit.log[wk],sum=vitSummary();
+ const ask=!p?"":old===p?["Remove the mark from "+vitFmt(p)+"?","Remove"]:old?["This week is marked on "+vitFmt(old)+". Change it to "+vitFmt(p)+"?","Change"]:["Mark "+vitFmt(p)+" as taken?","Mark as taken"];
+ el.innerHTML=`<div class="vchd"><button class="iconbtn" id="vcp" aria-label="Previous month" ${vcMonth<=start.slice(0,7)?"disabled":""}>${ico("left")}</button><b>${vitFmt(vcMonth+"-01",{month:"long",year:"numeric"})}</b><button class="iconbtn" id="vcn" aria-label="Next month" ${vcMonth>=t.slice(0,7)?"disabled":""}>${ico("right")}</button></div>
+ <div class="cal">${["M","T","W","T","F","S","S"].map(x=>`<b>${x}</b>`).join("")}${cells}</div>
+ <div class="callegend"><span><i class="cday on"></i>Taken</span><span><i class="cday miss"></i>Not marked</span><span><i class="cday now"></i>Today</span></div>
+ <div class="vcfoot">${ask?`<p>${ask[0]}</p><div class="row"><button class="btn plain" id="vcx">Cancel</button><button class="btn" id="vcok">${ask[1]}</button></div>`:`${sum?`<p><b>${sum}</b></p>`:""}<p class="mut">Tap a day to mark it.</p>`}</div>`;
+ const go=d=>{const x=new Date(y,m-1+d,1,12);vcMonth=today(x).slice(0,7);vcPick="";drawVit()};
+ $("#vcp").onclick=()=>go(-1);$("#vcn").onclick=()=>go(1);
+ el.querySelectorAll("[data-vk]").forEach(b=>b.onclick=()=>{vcPick=vcPick===b.dataset.vk?"":b.dataset.vk;drawVit();const o=$("#vcok");if(o)o.scrollIntoView({block:"nearest"})});
+ if(ask){$("#vcx").onclick=()=>{vcPick="";drawVit()};
+  $("#vcok").onclick=()=>{if(old===p)delete S.vit.log[wk];else S.vit.log[wk]=p;vcPick="";save();drawVit();const c=$("#vitcard");if(c)c.outerHTML=vitCard()}}
+}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-vitcal]"))openVit()});
 const BK_PREFIX="JA-BACKUP-1:";
 function b64e(str){return btoa(unescape(encodeURIComponent(str)))}
 function b64d(str){return decodeURIComponent(escape(atob(str)))}
@@ -4351,10 +4420,11 @@ const GUIDE=[
  "Tap <b>Streak</b>, <b>Answered</b>, <b>Accuracy</b> or <b>Cards</b> for details, and any <b>badge</b> to see how to earn it.",
  "<b>Recent quizzes</b>: open one to see your answers, or tap <b>Retake this quiz</b>. Your original score never changes.",
  "Fixing a mistake later removes it from your Mistakes list, but your original score stays."]],
-["💊","Vitamin D",[
+[PILL,"Vitamin D",[
  "The reminder appears on Sunday and stays until Wednesday, or until you mark it.",
  "Tap <b>Taken ✓</b>, or <b>Took it earlier?</b> to choose the day you actually took it.",
- "Your weekly record is in Settings."]],
+ "Your record is in Settings: tap <b>View calendar</b> to see the days you took it.",
+ "Forgot to mark one? Tap that day in the calendar. Tap a red day to remove it."]],
 ["⚙️","Settings",[
  "<b>← Back</b> at the top, or tap the gear again, returns to where you were.",
  "Mode: Encouragement or Practice. Daily goal and difficulty (Easy, Normal or Hard).",
@@ -4527,6 +4597,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches&&e.
 // One extra history step is kept, so the phone's back button goes back inside the quiz instead of closing it.
 function visBtn(sel){const root=$("#tab-"+curTab());if(!root)return null;const b=root.querySelector(sel);return b&&b.offsetParent!==null?b:null}
 function backAction(){
+ const ln=$("#lovenote");if(ln){ln._close();return true}
  const iv=$("#imgview");if(iv){iv.querySelector(".imgx").click();return true}
  const m=document.querySelector(".mbg");if(m){const b=m.querySelector("#mlater")||m.querySelector("#mok")||m.querySelector("button");if(b)b.click();return true}
  if($("#sheet")){closeSheet();return true}
