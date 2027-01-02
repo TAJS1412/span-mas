@@ -681,6 +681,14 @@ html[data-theme=dark] .giftbg{background:radial-gradient(circle at 50% 35%,#4A1E
 .sway{animation:gsway 3s ease-in-out infinite;transform-origin:50% 92%}@keyframes gsway{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-3deg)}80%{transform:rotate(3deg)}90%{transform:rotate(-1.5deg)}}
 .glid{transition:transform 1s cubic-bezier(.2,.8,.3,1),opacity .5s .55s;transform-origin:50% 40%;transform-box:fill-box}
 .gbig.open .sway{animation:none}.gbig.open .glid{transform:translate(34px,-105px) rotate(24deg);opacity:0}
+.envsvg{display:block;width:100%;height:auto;overflow:visible}.gbig.env{width:min(280px,76vw);margin-top:1.6rem}
+.fopen,.fclose,.elet,.eseal{transform-box:fill-box}.fopen{transform:scaleY(0);transform-origin:50% 100%;transition:transform .35s .55s ease-out}.fclose{transform-origin:50% 0;transition:transform .35s .2s ease-in}.eseal{transform-origin:50% 50%;transition:transform .3s,opacity .3s}.elet{transition:transform .9s .85s cubic-bezier(.2,.8,.3,1)}
+.env .eseal{animation:sigbeat 1.6s ease-in-out infinite}.env.open .eseal{animation:none;opacity:0;transform:scale(1.5)}.env.open .fclose{transform:scaleY(0)}.env.open .fopen{transform:scaleY(1)}.env.open .elet{transform:translateY(-74px)}
+.giftbg.reading .ghearts{z-index:1}.ges p,.gline,.ledger p{text-wrap:balance}.vmuch p{scroll-margin-bottom:1.2rem}
+.petal{position:absolute;top:-2rem;border-radius:85% 12% 85% 40%;opacity:0;animation:pfall var(--t) linear forwards}
+@keyframes pfall{0%{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:.95}80%{opacity:.9}100%{transform:translate(var(--dx),108vh) rotate(var(--r));opacity:0}}
+.vlet{padding-top:1.4rem}.vlet .lh{font-size:1.7rem;line-height:1;color:#EE7F96;margin-bottom:.6rem}.vlet .ges p{margin:.4rem 0}
+.vmuch{margin-top:1rem;min-height:6rem}.vmuch .btn{width:auto;min-width:10rem}.vmuch p{margin:.7rem 0 0;color:var(--red);font-weight:600;font-size:1.15rem}.vmuch p.in{animation:pop .3s ease-out}
 .cake{position:relative;width:min(300px,82vw);margin:0 auto}.cake svg{display:block;width:100%;height:auto}
 .cnd{position:absolute;top:-8%;width:19%;height:52%;transform:translateX(-50%);border:0;background:none;padding:0;cursor:pointer}
 .flame{position:absolute;left:50%;top:22%;width:14px;height:23px;margin-left:-7px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:radial-gradient(circle at 50% 75%,#FFF3B0,#FFB347 55%,#F0722C);box-shadow:0 0 16px 5px rgba(255,179,71,.45);animation:flick .5s ease-in-out infinite alternate;transform-origin:50% 100%;transition:opacity .25s}
@@ -695,7 +703,7 @@ html[data-theme=dark] .gnote{border-color:#5A2A37}
 .gline{margin:0 0 .6rem;font-size:1.08rem;font-style:italic;line-height:1.5}.gnote .sig{font-size:1.3rem;margin-top:.5rem}
 .gnote .ledger{margin-top:.6rem}.gnote .ledger p{font-size:1.1rem;line-height:1.55;margin:.6rem 0}
 .gmore{display:inline-flex;align-items:center;gap:.35rem;margin-top:.8rem;padding:.65rem .7rem;border:0;background:none;color:var(--red);font:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
-@media (prefers-reduced-motion:reduce){.sway,.flame{animation:none}.glid{transition:none}}
+@media (prefers-reduced-motion:reduce){.sway,.flame,.env .eseal{animation:none}.glid{transition:none}}
 /* note from the signature heart */
 .lovebg{position:fixed;inset:0;z-index:88;display:flex;align-items:center;justify-content:center;padding:1.4rem;overflow:hidden;background:rgba(255,238,242,.74);animation:fin .25s ease-out;cursor:pointer;transition:opacity .35s}
 html[data-theme=dark] .lovebg{background:rgba(24,10,14,.8)}
@@ -1998,7 +2006,9 @@ const MS_Q=[[25,"✅","25 answers!","25 answers already! A great start, Jiji."],
 // Special days (Encouragement Mode only). Everything follows the date and time on the phone.
 const BDAY_ES=["Feliz cumpleaños, mi reina.","Hoy es tu día.","Eres mi sol, mi calma y mi alegría.","Gracias por estar en mi vida.","Te quiero mucho, hoy y siempre."];
 const BDAY_EN="Happy birthday, my queen. Today is your day. You are my sun, my calm and my joy. Thank you for being in my life. I love you very much, today and always.";
-const DAYS=[["hint","26 February","A tiny closed gift on the Dashboard"],["bday","27 February, and until 12 noon on 28 February","Jiji's birthday gift"],["mine","21 May","Your birthday card"],["n1412","14 December","Note 1412"],["ny","1 January","New Year card"]];
+const VAL=["Happy Valentine's Day, my love.","I don't need a special day to love you.","But today gives me an excuse to tell you again.","So here it is: I love you, Boobooo.","Yesterday, today, and every day after."];
+const VAL_MUCH=["A lot.","More than sushi.","More than yesterday.","Less than tomorrow ♥"];
+const DAYS=[["val","14 February","Valentine's Day letter"],["hint","26 February","A tiny closed gift on the Dashboard"],["bday","27 February, and until 12 noon on 28 February","Jiji's birthday gift"],["mine","21 May","Your birthday card"],["n1412","14 December","Note 1412"],["ny","1 January","New Year card"]];
 
 const LETTER=[
 "My dearest Jiji,",
@@ -3523,12 +3533,20 @@ function quoteOfDay(){
 function drawQuote(){const el=$("#quote");if(!el)return;if(!SWEET()){el.innerHTML=`<span class="copy">${COPY}</span>`;return}el.innerHTML=`<span class="qd">Today's note for you</span>“${esc(quoteOfDay())}”<span class="by sigtap" role="button" tabindex="0" aria-label="A note from Arsi">— Arsi <span class="sigh">♥</span></span>`}
 function specialId(d){
  if(!SWEET())return null;d=d||new Date();const k=today(d).slice(5);
- return k==="02-26"?"hint":k==="02-27"||(k==="02-28"&&d.getHours()<12)?"bday":k==="05-21"?"mine":k==="12-14"?"n1412":k==="01-01"?"ny":null;
+ return k==="02-14"?"val":k==="02-26"?"hint":k==="02-27"||(k==="02-28"&&d.getHours()<12)?"bday":k==="05-21"?"mine":k==="12-14"?"n1412":k==="01-01"?"ny":null;
 }
 const sessAllDone=()=>stepInfo().every(x=>x.done);
 function giftSVG(c){return `<svg class="giftsvg ${c||""}" viewBox="0 0 240 230" aria-hidden="true"><ellipse cx="120" cy="214" rx="84" ry="8" fill="#B5121B" opacity=".12"/>
  <g class="gbox"><rect x="46" y="104" width="148" height="106" rx="10" fill="#F7A8B8"/><path d="M160 104h24a10 10 0 0 1 10 10v86a10 10 0 0 1-10 10h-24z" fill="#EE7F96" opacity=".35"/><rect x="107" y="104" width="26" height="106" fill="#B5121B"/><g fill="#fff" opacity=".75"><path d="M76 140c-4-6-12-1-8 5l8 8 8-8c4-6-4-11-8-5z"/><path d="M76 176c-3-4.500-9-.8-6 3.800l6 6 6-6c3-4.600-3-8.300-6-3.800z"/><path d="M162 158c-4-6-12-1-8 5l8 8 8-8c4-6-4-11-8-5z"/></g></g>
  <g class="glid"><rect x="36" y="76" width="168" height="34" rx="9" fill="#FBC4D0"/><rect x="36" y="100" width="168" height="10" rx="5" fill="#EE7F96" opacity=".35"/><rect x="105" y="76" width="30" height="34" fill="#C9202A"/><path d="M118 74C96 78 62 70 66 46c3-18 34-14 52 24z" fill="#C9202A"/><path d="M122 74c22 4 56-4 52-28-3-18-34-14-52 24z" fill="#B5121B"/><path d="M112 69C98 66 80 60 80 50c1-7 18-3 32 19z" fill="#8E0E15" opacity=".45"/><path d="M128 69c14-3 32-9 32-19-1-7-18-3-32 19z" fill="#6E0A10" opacity=".45"/><rect x="109" y="60" width="22" height="20" rx="8" fill="#D8323B"/></g></svg>`}
+function envSVG(c){return `<svg class="envsvg ${c||""}" viewBox="0 0 240 220" aria-hidden="true"><ellipse cx="120" cy="208" rx="92" ry="7" fill="#B5121B" opacity=".12"/>
+ <path class="fopen" d="M20 84L112 18q8-6 16 0L220 84z" fill="#EE8FA5"/><rect x="20" y="82" width="200" height="120" rx="10" fill="#EE8FA5"/>
+ <g class="elet"><rect x="36" y="90" width="168" height="106" rx="6" fill="#fff"/><path d="M58 112h124M58 126h124M58 140h84" stroke="#F8D3DB" stroke-width="4" stroke-linecap="round"/></g>
+ <path d="M20 92v100a10 10 0 0 0 10 10h180a10 10 0 0 0 10-10V92l-92 62q-8 5-16 0z" fill="#F7A8B8"/><path d="M23 199l80-54M217 199l-80-54" stroke="#EE8FA5" stroke-width="2"/>
+ <path class="fclose" d="M20 90q0-8 9-8h182q9 0 9 8l-91 66q-9 6-18 0z" fill="#FBC4D0" stroke="#F2A3B5" stroke-width="1.500"/>
+ <g class="eseal"><circle cx="120" cy="150" r="23" fill="#B5121B"/><circle cx="120" cy="150" r="18" fill="none" stroke="#D8525A" stroke-width="1.500"/><path d="M120 146c-5-8-16-1-10.500 7l10.500 9 10.500-9c5.500-8-5.500-15-10.500-7z" fill="#FFE6EC"/></g></svg>`}
+function giftPetals(bg,n){if(calm())return;const box=bg.querySelector(".ghearts"),cols=["#B5121B","#D8323B","#EE7F96","#F7A8B8","#FBC4D0"];
+ for(let i=0;i<n;i++){const h=document.createElement("span"),z=11+Math.random()*11;h.className="petal";h.style.cssText=`left:${(i/n*100+Math.random()*2).toFixed(1)}%;background:${rnd(cols)};width:${z.toFixed(0)}px;height:${(z*1.25).toFixed(0)}px;--dx:${Math.round(Math.random()*120-60)}px;--r:${Math.round(Math.random()*500-250)}deg;--t:${(3.2+Math.random()*1.6).toFixed(2)}s;animation-delay:${(Math.random()*1.6).toFixed(2)}s`;box.appendChild(h);setTimeout(()=>h.remove(),6800)}}
 function cakeSVG(){const cd=x=>`<g><rect x="${x-5}" y="52" width="10" height="40" rx="3" fill="#fff"/><path d="M${x-5} 64l10-7v7l-10 7zM${x-5} 80l10-7v7l-10 7z" fill="#EE7F96"/><path d="M${x} 52v-6" stroke="#6b4a4a" stroke-width="1.600"/></g>`,ht=(x,y)=>`<path d="M${x} ${y}c-4-6-12-1-8 5l8 8 8-8c4-6-4-11-8-5z" fill="#B5121B" opacity=".85"/>`;
  return `<svg viewBox="0 0 300 226" aria-hidden="true"><ellipse cx="150" cy="208" rx="132" ry="12" fill="#fff"/><ellipse cx="150" cy="206" rx="132" ry="10" fill="#F8D3DB"/>${cd(90)}${cd(150)}${cd(210)}
  <rect x="66" y="88" width="168" height="62" rx="14" fill="#FBC4D0"/><path d="M66 104V100a12 12 0 0 1 12-12h144a12 12 0 0 1 12 12v6c0 12-16 12-17 1-2 18-21 18-23 0-2 11-19 11-21 0-2 22-22 22-24 1-2 10-18 10-20-1-2 17-22 17-24 0-2 11-18 11-20 1-3 10-19 9-19-3z" fill="#fff"/>
@@ -3543,6 +3561,7 @@ function specialCard(id,prev){
  const pv=prev?" data-prev":"",yr=String(new Date().getFullYear()),sig='<div class="sig">— Arsi ♥</div>';
  if(id==="hint")return `<div class="card special"><div class="gmini">${giftSVG()}</div><h2>Not yet, come back tomorrow ♥</h2></div>`;
  if(id==="bday"){const op=!prev&&S.gift&&S.gift.bday===yr;return `<button class="card special gcard" data-gift="bday"${pv}><span class="gmini">${giftSVG("sway")}</span><span class="gt1">¡Feliz cumpleaños, Jiji!</span><span>${op?"Tap to open your gift again.":"Your gift is here. Tap to open it."}</span></button>`}
+ if(id==="val")return `<button class="card special gcard" data-gift="val"${pv}><span class="gmini">${envSVG()}</span><span class="gt1">Happy Valentine's Day, Jiji</span><span>${!prev&&S.gift&&S.gift.val===yr?"Tap to read your letter again.":"There is a letter here for you. Tap to open it."}</span></button>`;
  if(id==="mine")return `<button class="card special gcard" data-gift="mine"${pv}><span class="gmini">${giftSVG("sway")}</span><span class="gt1">It is my birthday today</span><span>I left something here for you. Tap to open it.</span></button>`;
  if(id==="n1412")return `<div class="card special"><div class="ledger"><b class="lno">Note 1412</b><p>Annual review: value increased again this year.</p><p>No impairment. No plans to sell. Held forever.</p><i class="dbl"></i></div>${sig}</div>`;
  if(id==="ny")return `<div class="card special"><div class="em">🎉</div><h2>¡Feliz Año Nuevo, Jiji!</h2><p>New year, new words, and the same Arsi cheering for you. Let us make this your best year.</p>${sig}</div>`;
@@ -3550,7 +3569,7 @@ function specialCard(id,prev){
 }
 let giftTry="";
 function giftAuto(){ // opens by itself once, when nothing else is on the screen
- const id=specialId();if((id!=="bday"&&id!=="mine")||(S.gift&&S.gift[id]===String(new Date().getFullYear()))||giftTry===today())return;
+ const id=specialId();if(!["bday","mine","val"].includes(id)||(S.gift&&S.gift[id]===String(new Date().getFullYear()))||giftTry===today())return;
  giftTry=today();
  const go=()=>{if(curTab()!=="home"||specialId()!==id){giftTry="";return}
   if($("#gift"))return;
@@ -3561,12 +3580,12 @@ function giftAuto(){ // opens by itself once, when nothing else is on the screen
 function giftHearts(bg,n){if(calm())return;const box=bg.querySelector(".ghearts"),cols=["#B5121B","#E2434B","#F08CA0","#F7A8B8","#EE7F96"];
  for(let i=0;i<n;i++){const h=document.createElement("span");h.className="fheart";h.textContent="♥";h.style.cssText=`left:${(i/n*100+Math.random()*2).toFixed(1)}%;color:${rnd(cols)};font-size:${(.9+Math.random()*1.5).toFixed(2)}rem;--dx:${Math.round(Math.random()*90-45)}px;--t:${(2.2+Math.random()*.8).toFixed(2)}s;animation-delay:${(Math.random()*.8).toFixed(2)}s`;box.appendChild(h);setTimeout(()=>h.remove(),4200)}}
 function openGift(id,prev,done){
- if($("#gift"))return;const bd=id==="bday",held=modalOpen;modalOpen=true;
- const bg=document.createElement("div");bg.id="gift";bg.className="giftbg";bg.setAttribute("role","dialog");bg.setAttribute("aria-modal","true");bg.setAttribute("aria-label",bd?"A birthday gift":"A note from Arsi");
+ if($("#gift"))return;const bd=id==="bday",val=id==="val",held=modalOpen;modalOpen=true;
+ const bg=document.createElement("div");bg.id="gift";bg.className="giftbg";bg.setAttribute("role","dialog");bg.setAttribute("aria-modal","true");bg.setAttribute("aria-label",bd?"A birthday gift":val?"A letter from Arsi":"A note from Arsi");
  bg.innerHTML=`<div class="ghearts"></div><button class="iconbtn gx" aria-label="Close">${ico("x")}</button><div class="gstage"></div>`;
  document.body.appendChild(bg);document.body.classList.add("noscroll");
  const st=bg.querySelector(".gstage"),later=(f,ms)=>setTimeout(()=>{if(bg.isConnected)f()},ms);
- const show=h=>{st.innerHTML=`<div class="gin">${h}</div>`;bg.scrollTop=0};
+ const show=h=>{st.innerHTML=`<div class="gin">${h}</div>`;bg.scrollTop=0;bg.classList.toggle("reading",h.includes("gnote"))};
  const quiet=()=>{if(sayOn)voiceStop();else if(canSpeak())try{speechSynthesis.cancel()}catch(e){}};
  bg._close=()=>{quiet();bg.remove();if(!$("#sheet"))document.body.classList.remove("noscroll");if(!held){modalOpen=false;nextNote()}if(!prev&&curTab()==="home")drawHome()};
  bg.querySelector(".gx").onclick=bg._close;
@@ -3575,10 +3594,14 @@ function openGift(id,prev,done){
   if(bd){show(`<div class="gnote">${treatsSVG()}<div class="ges">${BDAY_ES.map(l=>`<p>${esc(l)}</p>`).join("")}</div><button class="btn out sm" id="gsay">${ico("vol")} Listen</button><p class="gen">${esc(BDAY_EN)}</p><i class="ll"></i><p class="gline">You are not just beautiful.<br>You are beautifully you.</p><div class="sig">Arsi ♥</div></div><button class="gmore" id="gmore">One more thing, for my favourite accountant ${ico("right")}</button>`);
    if(canSpeak())$("#gsay").onclick=()=>speak(BDAY_ES.join(" "),false,true);else $("#gsay").remove();
    $("#gmore").onclick=()=>{quiet();beep("love");show(`<div class="gnote"><div class="ledger"><b class="lno">Note 1</b><p>Under IFRS 1412, you are my most precious unrealized gain, and your value goes up every day.</p><i class="dbl"></i></div><div class="sig">Arsi ♥</div></div><button class="gmore" id="gbk">${ico("left")} Back to your note</button>`);giftHearts(bg,16);$("#gbk").onclick=note}}
+  else if(val){let n=0;show(`<div class="gnote vlet"><div class="lh">♥</div><div class="ges">${VAL.map(l=>`<p>${esc(l)}</p>`).join("")}</div><i class="ll"></i><div class="sig">Arsi ♥</div></div><div class="vmuch"><button class="btn out" id="vmb">How much?</button><p id="vma" aria-live="polite"></p></div>`);
+   $("#vmb").onclick=()=>{const a=$("#vma");a.textContent=VAL_MUCH[n%4];a.classList.remove("in");void a.offsetWidth;a.classList.add("in");a.scrollIntoView({block:"nearest"});n++;if(n%4)beep("soft");else{beep("reward");giftPetals(bg,24)}$("#vmb").textContent=n%4?"How much?":"Ask me again"}}
   else{const fin=prev?!!done:sessAllDone();show(`<div class="gnote">${treatsSVG()}<div class="ges"><p>Today is my birthday, Arji.</p><p>I could ask for many things, but my favourite gift is you.</p></div><i class="ll"></i>${fin?'<p class="gline">Now my day is complete ♥</p>':'<p class="gen">Finish today\'s session and one more line opens ♥</p>'}<div class="sig">Arsi ♥</div></div>`)}
  };
  const cake=()=>{let out=0;show(`<h2 class="gh">Make a wish</h2><p class="gsub">Then tap each candle</p><div class="cake">${cakeSVG()}${[30,50,70].map((x,i)=>`<button class="cnd" style="left:${x}%" aria-label="Candle ${i+1}"><i class="flame"></i></button>`).join("")}</div>`);
   st.querySelectorAll(".cnd").forEach(c=>c.onclick=()=>{if(c.classList.contains("out"))return;c.classList.add("out");if(++out<3)beep("soft");else{beep("reward");giftHearts(bg,40);later(note,1500)}})};
+ if(val){show(`<h2 class="gh">A letter for you, Jiji</h2><p class="gsub">Tap the heart to open it</p><button class="gbig env" id="gopen" aria-label="Open the letter">${envSVG()}</button>`);
+  $("#gopen").onclick=e=>{const b=e.currentTarget;if(b.classList.contains("open"))return;b.classList.add("open");beep("love");giftPetals(bg,46);later(note,1900)};return}
  show(`<h2 class="gh">${bd?"For you, Jiji":"A little something for you"}</h2><p class="gsub">Tap the gift to open it</p><button class="gbig" id="gopen" aria-label="Open the gift">${giftSVG("sway")}</button>`);
  $("#gopen").onclick=e=>{const b=e.currentTarget;if(b.classList.contains("open"))return;b.classList.add("open");beep("love");giftHearts(bg,40);later(bd?cake:note,1300)};
 }
